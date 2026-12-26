@@ -16,6 +16,9 @@ const healthRoutes = require('./routes/healthRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const wellnessRoutes = require('./routes/wellnessRoutes');
 const focusRoutes = require('./routes/focusRoutes');
+const habitRoutes = require('./routes/habitRoutes');
+const digestRoutes = require('./routes/digestRoutes');
+const { startDailyDigestScheduler } = require('./controllers/digestController');
 
 const app = express();
 
@@ -58,6 +61,8 @@ app.use('/api/health', healthRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/wellness', wellnessRoutes);
 app.use('/api/focus', focusRoutes);
+app.use('/api/habits', habitRoutes);
+app.use('/api/digest', digestRoutes);
 
 // Điều hướng trang chính
 app.get('/', (req, res) => {
@@ -71,6 +76,7 @@ async function bootstrap() {
   await connectDB();
   initRedis();
   initQueue();
+  startDailyDigestScheduler();
 
   if (process.env.NODE_ENV !== 'production' || process.env.RENDER || process.env.DOCKER) {
     const server = app.listen(PORT, () => {

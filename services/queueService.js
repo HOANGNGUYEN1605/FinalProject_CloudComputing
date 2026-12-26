@@ -170,4 +170,4 @@ function getQueueStatus() {
   return isQueueActive ? 'BullMQ Active (Redis-backed)' : 'In-Process Fallback';
 }
 
-module.exports = { initQueue, addQueueJob, getQueueStatus, generateExcelReport };
+module.exports = { initQueue, addQueueJob, getQueueStatus, generateExcelReport, sendNotificationEmail };

@@ -2043,6 +2043,106 @@
     .dz-pill-amber { background: #fef3c7; color: #b45309; }
     .dz-pill-rose  { background: #fee2e2; color: #b91c1c; }
 
+    /* ===== HABIT TRACKER STYLES ===== */
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .habit-row:hover { border-color: rgba(22, 101, 52, 0.35); transform: translateY(-1px); }
+    .habit-check-btn {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .habit-check-btn.done {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .habit-grid { display: flex; gap: 6px; align-items: center; }
+    .habit-day-sq {
+      width: 24px; height: 24px;
+      border-radius: 7px;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease;
+    }
+    .habit-day-sq:hover { transform: scale(1.1); }
+    .habit-day-sq.done { background: #16a34a; color: #ffffff; }
+
+    /* ===== CALENDAR VIEW STYLES ===== */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cal-weekdays, .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 6px 0;
+    }
+    .cal-cell {
+      min-height: 82px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .cal-cell:hover { border-color: #166534; transform: translateY(-1px); }
+    .cal-cell.other-month { opacity: 0.42; }
+    .cal-cell.today { border: 2px solid #166534; background: var(--primary-bg); }
+    .cal-cell.selected { box-shadow: 0 0 0 2px #16a34a; }
+    .cal-day-num { font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .cal-task-dot {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-task-dot.urgent { background: #fee2e2; color: #b91c1c; }
+    .cal-task-dot.high { background: #ffedd5; color: #9a3412; }
+    .cal-wellness-dot { width: 7px; height: 7px; border-radius: 50%; background: #0ea5e9; display: inline-block; }
+
     @media (max-width: 768px) {
       .main-wrapper { margin-left: 0; }
       .topbar { padding: 12px 14px !important; }
@@ -2079,6 +2179,12 @@
     <button class="sidebar-item" id="nav-health" onclick="switchView('health', this)">
       <span class="item-icon">💚</span> Health & Wellness
     </button>
+    <button class="sidebar-item" id="nav-habits" onclick="switchView('habits', this)">
+      <span class="item-icon">🔥</span> Habits & Streaks
+    </button>
+    <button class="sidebar-item" id="nav-calendar" onclick="switchView('calendar', this)">
+      <span class="item-icon">📅</span> Calendar
+    </button>
     <button class="sidebar-item" id="nav-analytics" onclick="switchView('analytics', this)">
       <span class="item-icon">📊</span> Analytics
     </button>
@@ -2086,6 +2192,9 @@
 
   <div class="sidebar-section">
     <div class="sidebar-section-label">Cloud Tools</div>
+    <button class="sidebar-item" onclick="sendDailyDigestNow()">
+      <span class="item-icon">📧</span> Send Daily Digest
+    </button>
     <button class="sidebar-item" onclick="openHealthModal()">
       <span class="item-icon">📡</span> Cloud Monitoring
     </button>
@@ -2760,6 +2869,100 @@
       </div>
     </section>
 
+    <!-- ===================================== -->
+    <!--  VIEW 6: HABIT TRACKER & STREAKS      -->
+    <!-- ===================================== -->
+    <section id="view-habits" class="view-section">
+      <div class="dz-kpi-grid" style="margin-bottom:18px;">
+        <div class="dz-kpi-card featured">
+          <div class="dz-kpi-top"><span class="dz-kpi-label">Best Streak</span><span class="dz-arrow-btn">🔥</span></div>
+          <div class="dz-kpi-val" id="habitBestStreak">0</div>
+          <div class="dz-kpi-meta"><span class="dz-trend-pill">Days</span><span>Consecutive consistency</span></div>
+        </div>
+        <div class="dz-kpi-card">
+          <div class="dz-kpi-top"><span class="dz-kpi-label">Done Today</span><span class="dz-arrow-btn">✓</span></div>
+          <div class="dz-kpi-val" id="habitDoneToday">0</div>
+          <div class="dz-kpi-meta"><span class="dz-trend-pill" id="habitRatePill">0%</span><span id="habitTotalSub">of 0 habits</span></div>
+        </div>
+        <div class="dz-kpi-card" style="grid-column: span 2; cursor:default;">
+          <div style="font-size:14px; font-weight:700; margin-bottom:10px;">+ Create New Daily Habit</div>
+          <form onsubmit="handleCreateHabit(event)" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="habitIcon" class="form-control" style="width:68px; padding:8px;">
+              <option value="💧">💧</option>
+              <option value="🏃">🏃</option>
+              <option value="📚">📚</option>
+              <option value="🧘">🧘</option>
+              <option value="😴">😴</option>
+              <option value="💻">💻</option>
+              <option value="🥗">🥗</option>
+              <option value="🌱">🌱</option>
+            </select>
+            <input type="text" id="habitTitleInput" class="form-control" style="flex:1; min-width:170px;" placeholder="e.g. Drink 2L water, Read 20 mins..." required />
+            <select id="habitCategory" class="form-control" style="width:130px;">
+              <option value="health">Health</option>
+              <option value="fitness">Fitness</option>
+              <option value="study">Study</option>
+              <option value="mindfulness">Mindfulness</option>
+              <option value="general">General</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ Add</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="pa-card">
+        <div class="pa-card-header">
+          <div class="pa-card-title">🔥 Your Daily Habits (7-Day Grid)</div>
+          <button class="btn btn-ghost btn-sm" onclick="loadHabits()">🔄 Refresh</button>
+        </div>
+        <div id="habitsListContainer">
+          <div style="text-align:center; padding:28px; color:var(--text-muted); font-size:13.5px;">Sign in to track your daily habits and streaks.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!--  VIEW 7: CALENDAR VIEW                -->
+    <!-- ===================================== -->
+    <section id="view-calendar" class="view-section">
+      <div class="pa-grid-2">
+        <div class="pa-card">
+          <div class="cal-header">
+            <div class="pa-card-title" id="calMonthTitle">December 2026</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-ghost btn-sm" onclick="shiftCalendarMonth(-1)">‹ Prev</button>
+              <button class="btn btn-ghost btn-sm" onclick="goCalendarToday()">Today</button>
+              <button class="btn btn-ghost btn-sm" onclick="shiftCalendarMonth(1)">Next ›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <div class="cal-weekday">Sun</div>
+            <div class="cal-weekday">Mon</div>
+            <div class="cal-weekday">Tue</div>
+            <div class="cal-weekday">Wed</div>
+            <div class="cal-weekday">Thu</div>
+            <div class="cal-weekday">Fri</div>
+            <div class="cal-weekday">Sat</div>
+          </div>
+          <div class="cal-days-grid" id="calDaysGrid"></div>
+          <div style="display:flex; gap:14px; font-size:11.5px; color:var(--text-muted); margin-top:12px;">
+            <span><span class="dz-legend-dot" style="background:#16a34a;"></span>Task deadline</span>
+            <span><span class="cal-wellness-dot" style="margin-right:5px;"></span>Wellness logged</span>
+          </div>
+        </div>
+
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title" id="calSelectedTitle">Selected Day</div>
+            <button class="btn btn-primary btn-sm" onclick="openTaskOnSelectedDate()">+ Task</button>
+          </div>
+          <div id="calSelectedContent">
+            <div style="color:var(--text-muted); font-size:13px; text-align:center; padding:24px 0;">Click any day on the calendar to view deadlines and wellness status.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -3073,6 +3276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadWellnessToday();
   await loadFocusStats();
   renderMyDay();
+  loadWeeklyActivityBars();
   if (window.innerWidth <= 768) {
     document.getElementById('mobileMenuBtn').style.display = 'flex';
   }
@@ -4216,6 +4420,8 @@ function switchView(view, el) {
     kanban: ['All Tasks', 'Real-time task tracking & team management'],
     focus: ['Focus Timer', 'Deep work Pomodoro sessions synced to Cloud'],
     health: ['Health & Wellness', 'Track hydration, sleep, mood, BMI & mindfulness'],
+    habits: ['Habits & Streaks', 'Build daily consistency and track your streaks'],
+    calendar: ['Calendar', 'View task deadlines and daily wellness activity'],
     analytics: ['Analytics', 'Unified productivity & wellness insights']
   };
   if (titles[view]) {
@@ -4223,9 +4429,11 @@ function switchView(view, el) {
     document.getElementById('pageSubtitle').textContent = titles[view][1];
   }
 
-  if (view === 'myday') renderMyDay();
+  if (view === 'myday') { renderMyDay(); loadWeeklyActivityBars(); }
   if (view === 'focus') { populatePomoTaskSelect(); loadFocusStats(); }
   if (view === 'health') { loadWellnessToday(); loadWellnessHistoryCharts(); }
+  if (view === 'habits') { loadHabits(); }
+  if (view === 'calendar') { loadCalendarWellnessAndRender(); }
   if (view === 'analytics') { loadUnifiedAnalyticsCharts(); }
 
   if (window.innerWidth <= 768) {
@@ -5000,6 +5208,324 @@ function startVoiceInput() {
     if (micBtn) micBtn.classList.remove('recording');
   };
   speechRec.start();
+}
+
+// =============================================
+//  FEATURE 1: HABIT TRACKER & STREAKS
+// =============================================
+let habitsCache = [];
+
+async function loadHabits() {
+  const container = document.getElementById('habitsListContainer');
+  if (!container) return;
+  if (!authToken) {
+    document.getElementById('habitBestStreak').textContent = '0';
+    document.getElementById('habitDoneToday').textContent = '0';
+    document.getElementById('habitRatePill').textContent = '0%';
+    document.getElementById('habitTotalSub').textContent = 'of 0 habits';
+    container.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted); font-size:13.5px;">Sign in to track your daily habits and streaks.</div>`;
+    return;
+  }
+  try {
+    const res = await fetch('/api/habits', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) throw new Error('Failed to load habits');
+    const json = await res.json();
+    habitsCache = json.data || [];
+    const s = json.summary || { total: 0, completedToday: 0, completionRate: 0, bestStreak: 0 };
+    document.getElementById('habitBestStreak').textContent = s.bestStreak;
+    document.getElementById('habitDoneToday').textContent = s.completedToday;
+    document.getElementById('habitRatePill').textContent = `${s.completionRate}%`;
+    document.getElementById('habitTotalSub').textContent = `of ${s.total} habits`;
+    renderHabitsList();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function renderHabitsList() {
+  const container = document.getElementById('habitsListContainer');
+  if (!container) return;
+  if (habitsCache.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted); font-size:13.5px;">🌱 No habits yet. Create your first daily habit above!</div>`;
+    return;
+  }
+  const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  container.innerHTML = habitsCache.map(h => `
+    <div class="habit-row">
+      <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:190px;">
+        <button class="habit-check-btn ${h.completedToday ? 'done' : ''}" onclick="toggleHabitDate('${h._id}')" title="Toggle today">
+          ${h.completedToday ? '✓' : ''}
+        </button>
+        <div>
+          <div style="font-size:14.5px; font-weight:700; color:var(--text);">${escHtml(h.icon)} ${escHtml(h.title)}</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">${escHtml(h.category)} · ${h.weekProgress}/7 this week</div>
+        </div>
+      </div>
+      <div class="habit-grid">
+        ${(h.weekGrid || []).map(g => {
+          const dl = dayLetters[new Date(g.date + 'T00:00:00').getDay()];
+          return `<button class="habit-day-sq ${g.done ? 'done' : ''}" onclick="toggleHabitDate('${h._id}', '${g.date}')" title="${g.date}">${dl}</button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="dz-status-pill ${h.streak > 0 ? 'dz-pill-green' : 'dz-pill-amber'}">🔥 ${h.streak}d</span>
+        <button class="task-action-btn del" onclick="deleteHabit('${h._id}')" title="Delete habit">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function handleCreateHabit(e) {
+  e.preventDefault();
+  if (!authToken) { toast('Please sign in first', 'error'); openAuthModal(); return; }
+  const title = document.getElementById('habitTitleInput').value.trim();
+  const icon = document.getElementById('habitIcon').value;
+  const category = document.getElementById('habitCategory').value;
+  if (!title) return;
+  try {
+    const res = await fetch('/api/habits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ title, icon, category })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    document.getElementById('habitTitleInput').value = '';
+    toast(json.message || 'Habit created!', 'success');
+    await loadHabits();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function toggleHabitDate(habitId, date) {
+  if (!authToken) return;
+  try {
+    const body = date ? { date } : {};
+    const res = await fetch(`/api/habits/${habitId}/toggle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    toast(json.message, 'success');
+    await loadHabits();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteHabit(habitId) {
+  if (!authToken) return;
+  try {
+    const res = await fetch(`/api/habits/${habitId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${authToken}` }
+    });
+    if (!res.ok) throw new Error('Failed to delete habit');
+    toast('Habit removed', 'info');
+    await loadHabits();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// =============================================
+//  FEATURE 2: CALENDAR VIEW
+// =============================================
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-indexed
+let calSelectedDate = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split('T')[0];
+let calWellnessMap = new Map();
+
+async function loadCalendarWellnessAndRender() {
+  if (authToken) {
+    try {
+      const res = await fetch('/api/wellness/history?days=30', { headers: { Authorization: `Bearer ${authToken}` } });
+      if (res.ok) {
+        const json = await res.json();
+        calWellnessMap = new Map((json.data || []).map(w => [w.date, w]));
+      }
+    } catch {}
+  }
+  renderCalendar();
+  renderSelectedCalendarDay();
+}
+
+function shiftCalendarMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function goCalendarToday() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  calSelectedDate = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split('T')[0];
+  renderCalendar();
+  renderSelectedCalendarDay();
+}
+
+function selectCalendarDate(dateStr) {
+  calSelectedDate = dateStr;
+  renderCalendar();
+  renderSelectedCalendarDay();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calDaysGrid');
+  const titleEl = document.getElementById('calMonthTitle');
+  if (!grid || !titleEl) return;
+
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  titleEl.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+  const todayStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split('T')[0];
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmt = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+  const tasksByDate = new Map();
+  allTasks.forEach(t => {
+    if (t.dueDate) {
+      if (!tasksByDate.has(t.dueDate)) tasksByDate.set(t.dueDate, []);
+      tasksByDate.get(t.dueDate).push(t);
+    }
+  });
+
+  let cells = '';
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    let y = calYear, m = calMonth, d, isOther = false;
+    if (i < firstDay) {
+      d = prevMonthDays - firstDay + i + 1;
+      m = calMonth - 1; if (m < 0) { m = 11; y--; }
+      isOther = true;
+    } else if (i >= firstDay + daysInMonth) {
+      d = i - (firstDay + daysInMonth) + 1;
+      m = calMonth + 1; if (m > 11) { m = 0; y++; }
+      isOther = true;
+    } else {
+      d = i - firstDay + 1;
+    }
+
+    const ds = fmt(y, m, d);
+    const dayTasks = tasksByDate.get(ds) || [];
+    const w = calWellnessMap.get(ds);
+    const hasWellness = w && ((w.waterMl || 0) > 0 || (w.sleepHours || 0) > 0 || (w.exerciseMinutes || 0) > 0);
+    const cls = ['cal-cell', isOther ? 'other-month' : '', ds === todayStr ? 'today' : '', ds === calSelectedDate ? 'selected' : ''].filter(Boolean).join(' ');
+
+    cells += `
+      <div class="${cls}" onclick="selectCalendarDate('${ds}')">
+        <div class="cal-day-num">
+          <span>${d}</span>
+          ${hasWellness ? '<span class="cal-wellness-dot" title="Wellness logged"></span>' : ''}
+        </div>
+        ${dayTasks.slice(0, 2).map(t => `<div class="cal-task-dot ${t.priority === 'Urgent' ? 'urgent' : t.priority === 'High' ? 'high' : ''}">${escHtml(t.title)}</div>`).join('')}
+        ${dayTasks.length > 2 ? `<div style="font-size:9.5px; color:var(--text-muted); font-weight:700;">+${dayTasks.length - 2} more</div>` : ''}
+      </div>
+    `;
+  }
+  grid.innerHTML = cells;
+}
+
+function renderSelectedCalendarDay() {
+  const titleEl = document.getElementById('calSelectedTitle');
+  const box = document.getElementById('calSelectedContent');
+  if (!titleEl || !box) return;
+  titleEl.textContent = calSelectedDate;
+
+  const dayTasks = allTasks.filter(t => t.dueDate === calSelectedDate);
+  const w = calWellnessMap.get(calSelectedDate);
+
+  let html = '';
+  if (w && ((w.waterMl || 0) > 0 || (w.sleepHours || 0) > 0 || (w.exerciseMinutes || 0) > 0)) {
+    html += `
+      <div style="background:var(--primary-bg); border:1px solid #bbf7d0; border-radius:12px; padding:12px; margin-bottom:12px; font-size:12.5px; color:#14532d;">
+        <div style="font-weight:700; margin-bottom:4px;">💚 Wellness Log</div>
+        💧 ${w.waterMl || 0} ml · 😴 ${w.sleepHours || 0}h · 🏃 ${w.exerciseMinutes || 0} min
+      </div>`;
+  }
+
+  if (dayTasks.length === 0) {
+    html += `<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:18px 0;">No tasks due on this day.</div>`;
+  } else {
+    html += dayTasks.map(t => `
+      <div class="today-task-row" style="cursor:pointer;" onclick="openEditTaskModal(event, '${t._id}')">
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(t.title)}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${escHtml(t.status)}</div>
+        </div>
+        <span class="prio-badge prio-${t.priority}">${t.priority}</span>
+      </div>
+    `).join('');
+  }
+  box.innerHTML = html;
+}
+
+async function openTaskOnSelectedDate() {
+  await openTaskModal();
+  const dueInput = document.getElementById('taskDueDate');
+  if (dueInput && calSelectedDate) dueInput.value = calSelectedDate;
+}
+
+// =============================================
+//  FEATURE 3: DAILY EMAIL DIGEST (DEMO TRIGGER)
+// =============================================
+async function sendDailyDigestNow() {
+  if (!authToken) { toast('Please sign in first to send a Daily Digest', 'error'); openAuthModal(); return; }
+  toast('📧 Generating & sending your Daily Digest email...', 'info');
+  try {
+    const res = await fetch('/api/digest/send', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${authToken}` }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to send digest');
+    toast(`✅ Daily Digest sent via ${data.deliveryMode}!`, 'success');
+    const s = data.summary || {};
+    const msg = `Digest sent!\n\n• Overdue: ${s.overdueCount || 0}\n• Due Today: ${s.dueTodayCount || 0}\n• Urgent: ${s.urgentCount || 0}\n• Hydration: ${s.waterMl || 0} / ${s.waterGoal || 2000} ml\n• Habits Done: ${s.habitsDone || 0} / ${s.habitsTotal || 0}\n\nDelivery: ${data.deliveryMode}` +
+      (data.previewUrl ? '\n\nClick "Open Preview" to inspect the email in Ethereal Cloud Simulation!' : '');
+    showConfirm('📧 Daily Digest Sent', msg, () => {
+      if (data.previewUrl) window.open(data.previewUrl, '_blank');
+    });
+    const okBtn = document.getElementById('confirmOkBtn');
+    if (okBtn) okBtn.textContent = data.previewUrl ? 'Open Preview' : 'Done';
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// =============================================
+//  FEATURE 4: LIVE WEEKLY ACTIVITY PILL BARS
+// =============================================
+async function loadWeeklyActivityBars() {
+  const wrap = document.getElementById('dzWeeklyBars');
+  if (!wrap || !authToken) return;
+  try {
+    const res = await fetch('/api/wellness/analytics', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) return;
+    const data = await res.json();
+    const daily = data.daily || [];
+    if (daily.length === 0) return;
+
+    const scores = daily.map(d => (d.focusMinutes || 0) + Math.round((d.waterMl || 0) / 50) + (d.exerciseMinutes || 0));
+    const maxVal = Math.max(...scores, 40);
+    const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+    wrap.innerHTML = daily.map((d, idx) => {
+      const val = scores[idx];
+      const pct = val > 0 ? Math.max(Math.round((val / maxVal) * 96), 24) : 34;
+      const dl = dayLetters[new Date(d.date + 'T00:00:00').getDay()];
+      let cls = 'striped';
+      if (idx === daily.length - 1 && val > 0) cls = 'solid-deep';
+      else if (val >= maxVal * 0.65 && val > 0) cls = 'solid-mid';
+      else if (val > 0) cls = 'solid-light';
+      const tip = `${d.date}: ${d.focusMinutes || 0}m focus · ${d.waterMl || 0}ml water · ${d.sleepHours || 0}h sleep`;
+      return `<div class="dz-bar-col" title="${tip}"><div class="dz-bar-pill ${cls}" style="height:${pct}%;"></div><span class="dz-bar-day">${dl}</span></div>`;
+    }).join('');
+  } catch {}
 }
 
 // =============================================
