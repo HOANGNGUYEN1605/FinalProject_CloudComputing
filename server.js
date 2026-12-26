@@ -14,6 +14,8 @@ const projectRoutes = require('./routes/projectRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const healthRoutes = require('./routes/healthRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const wellnessRoutes = require('./routes/wellnessRoutes');
+const focusRoutes = require('./routes/focusRoutes');
 
 const app = express();
 
@@ -54,6 +56,8 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/wellness', wellnessRoutes);
+app.use('/api/focus', focusRoutes);
 
 // Điều hướng trang chính
 app.get('/', (req, res) => {

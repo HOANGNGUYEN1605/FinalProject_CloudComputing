@@ -1,6 +1,14 @@
 const Task = require('../models/Task');
 const Project = require('../models/Project');
 const User = require('../models/User');
+const WellnessLog = require('../models/WellnessLog');
+const { clearCache } = require('../services/cacheService');
+
+function getOffsetDateVN(daysOffset = 0) {
+  const now = new Date();
+  const vnTime = new Date(now.getTime() + (7 * 3600 + daysOffset * 86400) * 1000);
+  return vnTime.toISOString().split('T')[0];
+}
 
 // Định dạng dung lượng file cho người đọc
 function formatBytes(bytes) {
@@ -178,6 +186,116 @@ exports.processMessage = async (req, res) => {
         });
       }
     });
+
+    // =============================================
+    // ACTIONABLE COMMANDS (Execute real DB actions!)
+    // =============================================
+
+    // Action A: Log water intake from chat ("log 500ml water", "drank 250ml", "uống 300ml nước")
+    const waterActionMatch = rawMessage.match(/(?:log|drink|drank|add|uống|thêm)\s*(\d{2,4})\s*(?:ml|mL)?\s*(?:water|nước)?/i);
+    if (waterActionMatch && (lowerMsg.includes('water') || lowerMsg.includes('nước') || lowerMsg.includes('ml') || lowerMsg.includes('drank') || lowerMsg.includes('drink') || lowerMsg.includes('uống'))) {
+      const amountMl = Math.min(Math.max(parseInt(waterActionMatch[1], 10) || 250, 50), 3000);
+      let log = await WellnessLog.findOne({ user: userId, date: today });
+      if (!log) {
+        log = new WellnessLog({ user: userId, date: today, waterGoalMl: 2000, waterMl: 0 });
+      }
+      log.waterMl = (log.waterMl || 0) + amountMl;
+      await log.save();
+      const pct = Math.min(Math.round((log.waterMl / (log.waterGoalMl || 2000)) * 100), 100);
+      return res.status(200).json({
+        reply: `💧 **Hydration Logged!** Added **+${amountMl} ml**.\n\nToday's total: **${log.waterMl} / ${log.waterGoalMl} ml** (**${pct}%** of daily goal). ${pct >= 100 ? '🎉 Daily goal reached!' : 'Keep staying hydrated!'}`,
+        suggestions: ['💚 My Health Status', '🔴 Urgent & Overdue', '📅 Due Today', '📊 Progress Report'],
+        documents: [],
+        action: { type: 'wellness_updated', waterMl: log.waterMl }
+      });
+    }
+
+    // Action B: Create task from chat ("create task Submit report due tomorrow urgent", "add task ...", "nhắc tôi ...")
+    const createTaskMatch = rawMessage.match(/^(?:create\s+task|add\s+task|new\s+task|remind\s+me\s+to|tạo\s+task|thêm\s+task|thêm\s+công\s+việc|nhắc\s+tôi)\s+(.+)/i);
+    if (createTaskMatch && createTaskMatch[1]) {
+      let rawTitle = createTaskMatch[1].trim();
+      let priority = 'Medium';
+      let dueDate = today;
+
+      if (/\b(urgent|asap|critical|khẩn cấp)\b/i.test(rawTitle)) {
+        priority = 'Urgent';
+        rawTitle = rawTitle.replace(/\b(priority\s*:?\s*)?(urgent|asap|critical|khẩn cấp)\b/gi, '').trim();
+      } else if (/\b(high|quan trọng|cao)\b/i.test(rawTitle)) {
+        priority = 'High';
+        rawTitle = rawTitle.replace(/\b(priority\s*:?\s*)?(high|quan trọng|cao)\b/gi, '').trim();
+      } else if (/\b(low|thấp)\b/i.test(rawTitle)) {
+        priority = 'Low';
+        rawTitle = rawTitle.replace(/\b(priority\s*:?\s*)?(low|thấp)\b/gi, '').trim();
+      } else if (/\b(medium|trung bình)\b/i.test(rawTitle)) {
+        priority = 'Medium';
+        rawTitle = rawTitle.replace(/\b(priority\s*:?\s*)?(medium|trung bình)\b/gi, '').trim();
+      }
+
+      const explicitDate = rawTitle.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+      if (explicitDate) {
+        dueDate = explicitDate[1];
+        rawTitle = rawTitle.replace(explicitDate[0], '').replace(/\b(due|by|on|hạn)\b/gi, '').trim();
+      } else if (/\b(tomorrow|ngày mai)\b/i.test(rawTitle)) {
+        dueDate = getOffsetDateVN(1);
+        rawTitle = rawTitle.replace(/\b(due|by|on|hạn)?\s*(tomorrow|ngày mai)\b/gi, '').trim();
+      } else if (/\b(today|hôm nay)\b/i.test(rawTitle)) {
+        dueDate = today;
+        rawTitle = rawTitle.replace(/\b(due|by|on|hạn)?\s*(today|hôm nay)\b/gi, '').trim();
+      }
+
+      // Clean trailing punctuation
+      rawTitle = rawTitle.replace(/^[-:,\s]+|[-:,\s]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+
+      if (rawTitle.length >= 2) {
+        const createdTask = await Task.create({
+          title: rawTitle,
+          description: 'Created via CloudBoard AI Assistant',
+          priority,
+          status: 'TODO',
+          dueDate,
+          creator: userId,
+          assignee: userId
+        });
+        await clearCache('tasks_');
+
+        return res.status(200).json({
+          reply: `✅ **Task Created Successfully!**\n\n• **Title:** ${createdTask.title}\n• **Due Date:** ${createdTask.dueDate}\n• **Priority:** ${createdTask.priority}\n• **Status:** To Do\n\nIt has been added to your **My Day** and **Kanban Board**!`,
+          suggestions: ['📅 Due Today', '💚 My Health Status', '💧 Log 250ml water', '📊 Progress Report'],
+          documents: [],
+          action: { type: 'task_created', taskId: createdTask._id }
+        });
+      }
+    }
+
+    // Action C: Health / Wellness status check
+    if (
+      lowerMsg.includes('health') ||
+      lowerMsg.includes('wellness') ||
+      lowerMsg.includes('water status') ||
+      lowerMsg.includes('sleep') ||
+      lowerMsg.includes('mood') ||
+      lowerMsg.includes('sức khỏe') ||
+      lowerMsg.includes('nước uống')
+    ) {
+      const log = await WellnessLog.findOne({ user: userId, date: today }).lean();
+      const waterMl = log ? log.waterMl || 0 : 0;
+      const waterGoal = log ? log.waterGoalMl || 2000 : 2000;
+      const pct = Math.min(Math.round((waterMl / waterGoal) * 100), 100);
+      const sleep = log ? log.sleepHours || 0 : 0;
+      const exercise = log ? log.exerciseMinutes || 0 : 0;
+      const mood = log && log.mood ? log.mood : 'Not logged';
+
+      return res.status(200).json({
+        reply: `💚 **TODAY'S WELLNESS SUMMARY (${today}):**\n\n` +
+               `• 💧 **Hydration:** ${waterMl} / ${waterGoal} ml (${pct}%)\n` +
+               `• 😴 **Sleep:** ${sleep > 0 ? `${sleep} hours` : 'Not logged yet'}\n` +
+               `• 🏃 **Exercise:** ${exercise} min\n` +
+               `• 😊 **Mood:** ${mood}\n\n` +
+               `💡 *Try saying: "Log 250ml water" or open the **Health & Wellness** tab for breathing exercises & BMI calculator!*`,
+        suggestions: ['💧 Log 250ml water', '🔴 Urgent & Overdue', '📅 Due Today', '📊 Progress Report'],
+        documents: []
+      });
+    }
 
     // Nếu có GEMINI_API_KEY, có thể gọi Cloud Generative AI
     if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== '') {

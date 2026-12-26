@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     /* ===== DESIGN TOKENS ===== */
     :root {
@@ -994,6 +995,251 @@
       cursor: not-allowed;
     }
 
+    /* ===== PERSONAL ASSISTANT & WELLNESS VIEWS ===== */
+    .view-section { display: none; animation: fadeInView 0.25s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pa-grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .pa-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 20px; }
+    .pa-grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    @media (max-width: 1024px) {
+      .pa-grid-2, .pa-grid-3, .pa-grid-equal { grid-template-columns: 1fr; }
+    }
+
+    .pa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pa-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .pa-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pa-hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+    }
+    .pa-hero-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .pa-hero-sub { font-size: 14px; opacity: 0.92; line-height: 1.5; max-width: 560px; }
+    .pa-weather-box {
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px;
+      padding: 14px 18px;
+      min-width: 210px;
+      text-align: right;
+    }
+    .pa-weather-temp { font-size: 30px; font-weight: 800; line-height: 1; }
+    .pa-weather-desc { font-size: 12.5px; opacity: 0.92; margin-top: 4px; }
+    .pa-clock { font-size: 13px; font-weight: 600; opacity: 0.88; margin-top: 6px; }
+
+    .mood-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mood-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 10px 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .mood-btn .mood-emoji { font-size: 22px; }
+    .mood-btn:hover { border-color: var(--primary-light); transform: translateY(-1px); }
+    .mood-btn.selected {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .water-bar-wrap {
+      height: 14px;
+      background: var(--surface2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .water-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Pomodoro Timer */
+    .pomo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px;
+      text-align: center;
+    }
+    .pomo-modes { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .pomo-ring {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) var(--pomo-pct, 0%), var(--surface2) 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+      transition: background 0.3s linear;
+    }
+    .pomo-ring-inner {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .pomo-time { font-size: 46px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .pomo-phase { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+
+    /* Guided Breathing Exercise */
+    .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 14px 0; text-align: center; }
+    .breath-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #a7f3d0 0%, #10b981 70%, #059669 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+      transition: transform 3.8s ease-in-out, box-shadow 1s ease;
+      margin: 14px 0 18px;
+    }
+    .breath-circle.inhale { transform: scale(1.28); box-shadow: 0 0 0 18px rgba(16, 185, 129, 0.12); }
+    .breath-circle.hold { transform: scale(1.28); box-shadow: 0 0 0 24px rgba(59, 130, 246, 0.14); background: radial-gradient(circle, #bae6fd 0%, #0ea5e9 70%, #0284c7 100%); }
+    .breath-circle.exhale { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.05); }
+
+    .today-task-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--surface2);
+      transition: var(--transition);
+    }
+    .today-task-row:hover { border-color: var(--primary-light); }
+    .today-check {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      cursor: pointer;
+      accent-color: var(--success);
+    }
+
+    .wellness-mini-stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chat-mic-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .chat-mic-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .chat-mic-btn.recording {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+      animation: pulseMic 1s infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+    }
+
+    .chart-box { position: relative; height: 240px; width: 100%; }
+
+    .bmi-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mini-pomo-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      border: 1px solid var(--primary-light);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-pomo-pill.show { display: inline-flex; }
+
     /* Scroll */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -1017,15 +1263,31 @@
   </div>
 
   <div class="sidebar-section">
-    <div class="sidebar-section-label">Navigation</div>
-    <button class="sidebar-item active" onclick="switchView('kanban', this)">
+    <div class="sidebar-section-label">Personal Assistant</div>
+    <button class="sidebar-item active" id="nav-myday" onclick="switchView('myday', this)">
+      <span class="item-icon">🏠</span> My Day
+    </button>
+    <button class="sidebar-item" id="nav-kanban" onclick="switchView('kanban', this)">
       <span class="item-icon">📋</span> Kanban Board
     </button>
+    <button class="sidebar-item" id="nav-focus" onclick="switchView('focus', this)">
+      <span class="item-icon">⏱️</span> Focus Timer
+    </button>
+    <button class="sidebar-item" id="nav-health" onclick="switchView('health', this)">
+      <span class="item-icon">💚</span> Health & Wellness
+    </button>
+    <button class="sidebar-item" id="nav-analytics" onclick="switchView('analytics', this)">
+      <span class="item-icon">📊</span> Analytics
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Cloud Tools</div>
     <button class="sidebar-item" onclick="openHealthModal()">
       <span class="item-icon">📡</span> Cloud Monitoring
     </button>
     <button class="sidebar-item" onclick="exportExcelReport()">
-      <span class="item-icon">📊</span> Export Excel Report
+      <span class="item-icon">📥</span> Export Excel Report
     </button>
   </div>
 
@@ -1065,6 +1327,9 @@
       </div>
     </div>
     <div class="topbar-right">
+      <button class="mini-pomo-pill" id="miniPomoPill" onclick="switchView('focus', document.getElementById('nav-focus'))" title="Open Focus Timer">
+        <span>⏱️</span><span id="miniPomoText">25:00</span>
+      </button>
       <div class="cloud-pill" id="cloudPill">
         <div class="live-dot"></div>
         <span id="cloudPillText">Connecting...</span>
@@ -1082,6 +1347,116 @@
 
   <!-- PAGE CONTENT -->
   <main class="page-content">
+
+    <!-- ===================================== -->
+    <!--  VIEW 1: MY DAY (PERSONAL ASSISTANT)  -->
+    <!-- ===================================== -->
+    <section id="view-myday" class="view-section active">
+      <!-- HERO GREETING & LIVE WEATHER -->
+      <div class="pa-hero">
+        <div>
+          <div class="pa-hero-title" id="heroGreeting">Good day! 👋</div>
+          <div class="pa-hero-sub" id="heroBriefText">
+            Sign in to unlock your personalized Morning Brief, live task priorities, focus timer, and daily wellness tracker.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="openTaskModal()">+ Quick Task</button>
+            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="switchView('focus', document.getElementById('nav-focus'))">⏱️ Start Focus</button>
+            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="switchView('health', document.getElementById('nav-health'))">💧 Log Water</button>
+          </div>
+        </div>
+        <div class="pa-weather-box">
+          <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+            <span id="weatherIcon" style="font-size:28px;">⛅</span>
+            <div class="pa-weather-temp" id="weatherTemp">--°C</div>
+          </div>
+          <div class="pa-weather-desc" id="weatherDesc">Loading live weather...</div>
+          <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">
+            <select id="weatherCitySelect" onchange="changeWeatherCity()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:6px; padding:2px 6px; font-size:11px; cursor:pointer;">
+              <option value="16.0544,108.2022,Da Nang" style="color:#0f172a;">Da Nang</option>
+              <option value="21.0285,105.8542,Hanoi" style="color:#0f172a;">Hanoi</option>
+              <option value="10.8231,106.6297,Ho Chi Minh City" style="color:#0f172a;">Ho Chi Minh City</option>
+              <option value="16.4637,107.5909,Hue" style="color:#0f172a;">Hue</option>
+            </select>
+          </div>
+          <div class="pa-clock" id="liveClock">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- QUICK SUMMARY ROW -->
+      <div class="pa-grid-3">
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Daily Score</div>
+          <div style="font-size:32px; font-weight:800; color:var(--primary); margin:6px 0;" id="mydayScore">0%</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Tasks + Focus + Water + Sleep</div>
+        </div>
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Focus Time Today</div>
+          <div style="font-size:32px; font-weight:800; color:#8b5cf6; margin:6px 0;" id="mydayFocus">0 min</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Completed Pomodoro sessions</div>
+        </div>
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Hydration Today</div>
+          <div style="font-size:32px; font-weight:800; color:#0284c7; margin:6px 0;" id="mydayWater">0 ml</div>
+          <div style="font-size:12px; color:var(--text-secondary);" id="mydayWaterGoalSub">Goal: 2000 ml</div>
+        </div>
+      </div>
+
+      <!-- MAIN 2-COL GRID -->
+      <div class="pa-grid-2">
+        <!-- Priority Tasks -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">🎯 Today's Priority Tasks</div>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('kanban', document.getElementById('nav-kanban'))">Open Kanban →</button>
+          </div>
+          <div id="mydayTasksList">
+            <div style="color:var(--text-muted); font-size:13px; padding:18px 0; text-align:center;">Sign in to see your tasks for today.</div>
+          </div>
+        </div>
+
+        <!-- Quick Wellness Snapshot -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">💚 Wellness Check-in</div>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('health', document.getElementById('nav-health'))">Full Hub →</button>
+          </div>
+          <div class="wellness-mini-stat">
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">💧 Water Intake</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="snapWaterText">0 / 2000 ml</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="quickAddWater(250)">+250ml</button>
+          </div>
+          <div class="wellness-mini-stat">
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">😴 Sleep</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="snapSleepText">Not logged yet</div>
+            </div>
+            <span style="font-size:18px;">🌙</span>
+          </div>
+          <div class="wellness-mini-stat">
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">😊 Current Mood</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="snapMoodText">Not logged yet</div>
+            </div>
+            <span id="snapMoodEmoji" style="font-size:20px;">🙂</span>
+          </div>
+          <div class="wellness-mini-stat" style="margin-bottom:0;">
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">🏃 Exercise</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="snapExerciseText">0 min today</div>
+            </div>
+            <span style="font-size:18px;">🔥</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!--  VIEW 2: KANBAN BOARD (EXISTING)      -->
+    <!-- ===================================== -->
+    <section id="view-kanban" class="view-section">
 
     <!-- STAT CARDS -->
     <div class="stats-row">
@@ -1201,6 +1576,273 @@
         </div>
       </div>
     </div>
+
+    </section>
+
+    <!-- ===================================== -->
+    <!--  VIEW 3: FOCUS TIMER (POMODORO)       -->
+    <!-- ===================================== -->
+    <section id="view-focus" class="view-section">
+      <div class="pa-grid-2">
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">⏱️ Pomodoro Focus Timer</div>
+            <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-secondary);">
+              <input type="checkbox" id="eyeCareToggle" onchange="toggleEyeCareReminder()" />
+              <span>👁️ 20-20-20 Eye-care reminder</span>
+            </label>
+          </div>
+          <div class="pomo-wrap">
+            <div class="pomo-modes">
+              <button class="chip active" id="pomoBtn-focus" onclick="setPomoMode('focus', 25)">🎯 Focus (25m)</button>
+              <button class="chip" id="pomoBtn-short_break" onclick="setPomoMode('short_break', 5)">☕ Short Break (5m)</button>
+              <button class="chip" id="pomoBtn-long_break" onclick="setPomoMode('long_break', 15)">🧘 Long Break (15m)</button>
+            </div>
+
+            <div class="pomo-ring" id="pomoRing" style="--pomo-pct: 0%;">
+              <div class="pomo-ring-inner">
+                <div class="pomo-time" id="pomoDisplay">25:00</div>
+                <div class="pomo-phase" id="pomoPhaseLabel">Ready to focus</div>
+              </div>
+            </div>
+
+            <div style="width:100%; max-width:340px; margin-bottom:18px;">
+              <label class="form-label" style="text-align:left;">Link to a Task (optional)</label>
+              <select id="pomoTaskSelect" class="form-control">
+                <option value="">(General focus session)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="pomoStartBtn" onclick="togglePomoTimer()" style="min-width:120px;">▶ Start</button>
+              <button class="btn btn-ghost" onclick="resetPomoTimer()">↺ Reset</button>
+              <button class="btn btn-ghost" onclick="completePomoSessionNow()" title="Log current session immediately for testing/demo">✓ Log Now</button>
+            </div>
+
+            <div style="margin-top:18px; font-size:12.5px; color:var(--text-muted); max-width:380px; line-height:1.5;">
+              💡 <b>Wellness Tip:</b> During every break, look 20 feet away for 20 seconds, roll your shoulders, and take a sip of water!
+            </div>
+          </div>
+        </div>
+
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">📈 Focus Statistics</div>
+            <button class="btn btn-ghost btn-sm" onclick="loadFocusStats()">🔄</button>
+          </div>
+          <div class="pa-grid-equal" style="margin-bottom:16px;">
+            <div style="background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px;">
+              <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Today</div>
+              <div style="font-size:24px; font-weight:800; color:var(--primary);" id="focusTodayMin">0 min</div>
+              <div style="font-size:12px; color:var(--text-secondary);" id="focusTodayCnt">0 sessions</div>
+            </div>
+            <div style="background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px;">
+              <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Last 7 Days</div>
+              <div style="font-size:24px; font-weight:800; color:#10b981;" id="focusWeekMin">0 min</div>
+              <div style="font-size:12px; color:var(--text-secondary);" id="focusWeekCnt">0 sessions</div>
+            </div>
+          </div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Recent Sessions</div>
+          <div id="focusRecentList" style="max-height:260px; overflow-y:auto;">
+            <div style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px 0;">No focus sessions recorded yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!--  VIEW 4: HEALTH & WELLNESS HUB        -->
+    <!-- ===================================== -->
+    <section id="view-health" class="view-section">
+      <!-- Top Row: Hydration + Guided Breathing -->
+      <div class="pa-grid-equal">
+        <!-- Hydration Tracker -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">💧 Daily Hydration Tracker</div>
+            <span class="bmi-badge" style="background:#e0f2fe; color:#0369a1;" id="waterPctBadge">0%</span>
+          </div>
+          <div style="font-size:28px; font-weight:800; color:#0284c7;" id="waterMainValue">0 / 2000 ml</div>
+          <div class="water-bar-wrap">
+            <div class="water-bar-fill" id="waterBarFill" style="width:0%;"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn btn-primary btn-sm" onclick="quickAddWater(250)">+ 250 ml (Glass)</button>
+            <button class="btn btn-primary btn-sm" onclick="quickAddWater(500)">+ 500 ml (Bottle)</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetWaterToday()">↺ Reset</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" id="waterGoalInput" class="form-control" style="max-width:140px;" min="500" max="10000" step="100" value="2000" />
+            <button class="btn btn-ghost btn-sm" onclick="saveWaterGoal()">Update Goal (ml)</button>
+          </div>
+        </div>
+
+        <!-- Guided 4-7-8 Breathing Exercise -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">🧘 4-7-8 Breathing Exercise</div>
+            <span style="font-size:11.5px; color:var(--text-muted);">Stress & anxiety relief</span>
+          </div>
+          <div class="breath-wrap">
+            <div class="breath-circle" id="breathCircle">
+              <div id="breathLabel" style="font-size:16px;">Ready</div>
+              <div id="breathCount" style="font-size:22px; margin-top:2px;"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-primary btn-sm" id="breathStartBtn" onclick="toggleBreathing()">▶ Start Session</button>
+              <button class="btn btn-ghost btn-sm" onclick="stopBreathing()">■ Stop</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">
+              Inhale 4s · Hold 7s · Exhale 8s
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Row: Daily Wellness Log + BMI Calculator -->
+      <div class="pa-grid-2">
+        <!-- Daily Log Form -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">📝 Daily Health Check-in</div>
+            <span style="font-size:12px; color:var(--text-muted);" id="wellnessDateLabel">Today</span>
+          </div>
+          <form onsubmit="saveWellnessForm(event)">
+            <div class="form-group">
+              <label class="form-label">How are you feeling today?</label>
+              <div class="mood-picker" id="moodPicker">
+                <button type="button" class="mood-btn" data-mood="great" onclick="selectMood('great')"><span class="mood-emoji">😄</span><span>Great</span></button>
+                <button type="button" class="mood-btn" data-mood="good" onclick="selectMood('good')"><span class="mood-emoji">🙂</span><span>Good</span></button>
+                <button type="button" class="mood-btn" data-mood="okay" onclick="selectMood('okay')"><span class="mood-emoji">😐</span><span>Okay</span></button>
+                <button type="button" class="mood-btn" data-mood="tired" onclick="selectMood('tired')"><span class="mood-emoji">😓</span><span>Tired</span></button>
+                <button type="button" class="mood-btn" data-mood="stressed" onclick="selectMood('stressed')"><span class="mood-emoji">😫</span><span>Stressed</span></button>
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">Sleep (hours)</label>
+                <input type="number" id="wSleepHours" class="form-control" step="0.5" min="0" max="24" placeholder="7.5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Exercise (min)</label>
+                <input type="number" id="wExerciseMin" class="form-control" min="0" max="600" placeholder="30" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Steps</label>
+                <input type="number" id="wSteps" class="form-control" min="0" max="100000" placeholder="6000" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Sleep Quality</label>
+                <select id="wSleepQuality" class="form-control">
+                  <option value="">(Select quality)</option>
+                  <option value="excellent">Excellent</option>
+                  <option value="good">Good</option>
+                  <option value="fair">Fair</option>
+                  <option value="poor">Poor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Energy Level (1–5)</label>
+                <select id="wEnergy" class="form-control">
+                  <option value="0">(Select level)</option>
+                  <option value="5">⚡ 5 - Energized</option>
+                  <option value="4">🔋 4 - High</option>
+                  <option value="3">🙂 3 - Moderate</option>
+                  <option value="2">😴 2 - Low</option>
+                  <option value="1">🪫 1 - Drained</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Wellness Note / Journal</label>
+              <input type="text" id="wNote" class="form-control" placeholder="e.g. Morning walk, felt refreshed after stretching..." />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">💾 Save Daily Check-in</button>
+          </form>
+        </div>
+
+        <!-- BMI Calculator -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">⚖️ BMI Calculator & Health Zone</div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" id="bmiHeight" class="form-control" placeholder="170" min="50" max="250" oninput="calculateBMI()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" id="bmiWeight" class="form-control" placeholder="65" min="15" max="300" step="0.5" oninput="calculateBMI()" />
+            </div>
+          </div>
+          <div style="text-align:center; padding:18px; background:var(--surface2); border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Your BMI</div>
+            <div style="font-size:38px; font-weight:800; color:var(--text); margin:4px 0;" id="bmiValue">--</div>
+            <span class="bmi-badge" id="bmiCategory" style="background:var(--surface); color:var(--text-muted);">Enter height & weight</span>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:8px;" id="bmiAdvice">Healthy range: 18.5 – 24.9</div>
+          </div>
+          <button type="button" class="btn btn-ghost" style="width:100%;" onclick="saveBmiMeasurements()">Save Measurements to Profile</button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 7-Day Wellness Charts -->
+      <div class="pa-grid-equal">
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">💧 7-Day Hydration Trend (ml)</div>
+          </div>
+          <div class="chart-box"><canvas id="waterChart"></canvas></div>
+        </div>
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">😴 7-Day Sleep Trend (hours)</div>
+          </div>
+          <div class="chart-box"><canvas id="sleepChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!--  VIEW 5: ANALYTICS DASHBOARD          -->
+    <!-- ===================================== -->
+    <section id="view-analytics" class="view-section">
+      <div class="pa-grid-3">
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Productivity & Wellness Score</div>
+          <div style="font-size:34px; font-weight:800; color:var(--primary); margin:6px 0;" id="anOverallScore">0%</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Tasks · Focus · Water · Sleep</div>
+        </div>
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Weekly Focus Time</div>
+          <div style="font-size:34px; font-weight:800; color:#8b5cf6; margin:6px 0;" id="anWeekFocus">0 min</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Last 7 days total</div>
+        </div>
+        <div class="pa-card">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Overdue / Due Today</div>
+          <div style="font-size:34px; font-weight:800; color:#ef4444; margin:6px 0;" id="anOverdueToday">0 / 0</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Actionable deadlines</div>
+        </div>
+      </div>
+
+      <div class="pa-grid-equal">
+        <div class="pa-card">
+          <div class="pa-card-header"><div class="pa-card-title">📋 Task Status Distribution</div></div>
+          <div class="chart-box"><canvas id="statusChart"></canvas></div>
+        </div>
+        <div class="pa-card">
+          <div class="pa-card-header"><div class="pa-card-title">🎯 Tasks by Priority</div></div>
+          <div class="chart-box"><canvas id="priorityChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="pa-card">
+        <div class="pa-card-header"><div class="pa-card-title">⏱️ 7-Day Focus Minutes</div></div>
+        <div class="chart-box"><canvas id="focusChart"></canvas></div>
+      </div>
+    </section>
 
   </main>
 </div>
@@ -1477,7 +2119,8 @@
   </div>
 
   <form class="chat-footer" onsubmit="handleSendChatMessage(event)">
-    <input type="text" id="chatInput" class="chat-input" placeholder="Ask about tasks, deadlines, documents..." autocomplete="off" />
+    <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="startVoiceInput()" title="Voice command (Speak to AI)">🎙️</button>
+    <input type="text" id="chatInput" class="chat-input" placeholder="Try: 'Create task Study due tomorrow urgent' or 'Log 250ml water'..." autocomplete="off" />
     <button type="submit" class="chat-send-btn" id="chatSendBtn" title="Send message">➤</button>
   </form>
 </div>
@@ -1503,12 +2146,17 @@ const PROJ_COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6'
 // =============================================
 document.addEventListener('DOMContentLoaded', async () => {
   applyTheme();
+  startLiveClock();
+  fetchWeather();
   await checkLoginStatus();
   await fetchProjects();
   await loadTasks();
   fetchHealthQuiet();
   initGoogleOAuth();
   initChatbot();
+  await loadWellnessToday();
+  await loadFocusStats();
+  renderMyDay();
   if (window.innerWidth <= 768) {
     document.getElementById('mobileMenuBtn').style.display = 'flex';
   }
@@ -1617,13 +2265,17 @@ function logout(showToast = true) {
   allTasks = [];
   projectsList = [];
   pendingInvitationsList = [];
+  todayWellness = { waterMl: 0, waterGoalMl: 2000, sleepHours: 0, sleepQuality: '', steps: 0, exerciseMinutes: 0, mood: '', energy: 0, heightCm: 0, weightKg: 0, note: '' };
+  focusStatsCache = { todayMinutes: 0, todayCount: 0, weekMinutes: 0, weekCount: 0, recentSessions: [] };
   const invBtn = document.getElementById('invitationsBtn');
   if (invBtn) invBtn.style.display = 'none';
   currentProjectFilter = '';
-  document.getElementById('pageTitle').textContent = 'All Tasks';
+  document.getElementById('pageTitle').textContent = 'My Day';
   renderSidebarProjects();
   renderKanban();
   updateStats();
+  renderWellnessUI();
+  renderMyDay();
   renderAuthUI(null);
   initChatbot();
   if (showToast) toast('Successfully signed out', 'info');
@@ -1666,8 +2318,11 @@ async function handleAuthSubmit(e) {
     await fetchUsers();
     await fetchProjects();
     await loadTasks();
+    await loadWellnessToday();
+    await loadFocusStats();
     fetchPendingInvitations();
     initChatbot();
+    renderMyDay();
   } catch (err) {
     toast(err.message, 'error');
   } finally {
@@ -1754,8 +2409,11 @@ async function handleGoogleCredentialResponse(response) {
     await fetchUsers();
     await fetchProjects();
     await loadTasks();
+    await loadWellnessToday();
+    await loadFocusStats();
     fetchPendingInvitations();
     initChatbot();
+    renderMyDay();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -1913,6 +2571,7 @@ function renderSidebarProjects() {
 
 function setProjectFilter(projectId, name) {
   currentProjectFilter = projectId;
+  switchView('kanban', document.getElementById('nav-kanban'));
   document.getElementById('pageTitle').textContent = name || 'All Tasks';
   renderSidebarProjects();
   loadTasks();
@@ -2178,6 +2837,8 @@ async function loadTasks() {
     allTasks = Array.isArray(json) ? json : (json.data || []);
     renderKanban();
     updateStats();
+    renderMyDay();
+    populatePomoTaskSelect();
     fetchChatReminders();
   } catch (err) {
     console.error('Error loading tasks:', err);
@@ -2628,7 +3289,780 @@ function escHtml(s) {
 }
 function switchView(view, el) {
   document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-  el.classList.add('active');
+  if (el) el.classList.add('active');
+
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+  const target = document.getElementById(`view-${view}`);
+  if (target) target.classList.add('active');
+
+  const titles = {
+    myday: ['My Day', 'Your personal AI assistant & daily wellness hub'],
+    kanban: ['All Tasks', 'Real-time task tracking & team management'],
+    focus: ['Focus Timer', 'Deep work Pomodoro sessions synced to Cloud'],
+    health: ['Health & Wellness', 'Track hydration, sleep, mood, BMI & mindfulness'],
+    analytics: ['Analytics', 'Unified productivity & wellness insights']
+  };
+  if (titles[view]) {
+    document.getElementById('pageTitle').textContent = titles[view][0];
+    document.getElementById('pageSubtitle').textContent = titles[view][1];
+  }
+
+  if (view === 'myday') renderMyDay();
+  if (view === 'focus') { populatePomoTaskSelect(); loadFocusStats(); }
+  if (view === 'health') { loadWellnessToday(); loadWellnessHistoryCharts(); }
+  if (view === 'analytics') { loadUnifiedAnalyticsCharts(); }
+
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+// =============================================
+//  LIVE CLOCK, GREETING & WEATHER (OPEN-METEO)
+// =============================================
+let todayWellness = {
+  waterMl: 0, waterGoalMl: 2000, sleepHours: 0, sleepQuality: '',
+  steps: 0, exerciseMinutes: 0, mood: '', energy: 0, heightCm: 0, weightKg: 0, note: ''
+};
+let focusStatsCache = { todayMinutes: 0, todayCount: 0, weekMinutes: 0, weekCount: 0, recentSessions: [] };
+let charts = {};
+
+function startLiveClock() {
+  const update = () => {
+    const now = new Date();
+    const hour = now.getHours();
+    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const name = currentUser && currentUser.name ? `, ${currentUser.name}` : '';
+    const greetEl = document.getElementById('heroGreeting');
+    if (greetEl) greetEl.textContent = `${greet}${name}! 👋`;
+    const clockEl = document.getElementById('liveClock');
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+        ' · ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+function getWeatherMeta(code) {
+  if (code === 0) return ['☀️', 'Clear sky'];
+  if ([1, 2].includes(code)) return ['⛅', 'Partly cloudy'];
+  if (code === 3) return ['☁️', 'Overcast'];
+  if ([45, 48].includes(code)) return ['🌫️', 'Foggy'];
+  if ([51, 53, 55, 61, 63, 65].includes(code)) return ['🌧️', 'Rainy'];
+  if ([80, 81, 82].includes(code)) return ['🌦️', 'Rain showers'];
+  if ([95, 96, 99].includes(code)) return ['⛈️', 'Thunderstorm'];
+  return ['🌤️', 'Pleasant'];
+}
+
+function changeWeatherCity() {
+  fetchWeather();
+}
+
+async function fetchWeather() {
+  const sel = document.getElementById('weatherCitySelect');
+  const val = sel ? sel.value : '16.0544,108.2022,Da Nang';
+  const [lat, lon] = val.split(',');
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    if (!res.ok) throw new Error('Weather unavailable');
+    const data = await res.json();
+    const cw = data.current_weather;
+    const [icon, desc] = getWeatherMeta(cw.weathercode);
+    document.getElementById('weatherIcon').textContent = icon;
+    document.getElementById('weatherTemp').textContent = `${Math.round(cw.temperature)}°C`;
+    document.getElementById('weatherDesc').textContent = `${desc} · Wind ${Math.round(cw.windspeed)} km/h`;
+  } catch {
+    document.getElementById('weatherDesc').textContent = 'Weather unavailable';
+  }
+}
+
+// =============================================
+//  MY DAY OVERVIEW
+// =============================================
+function renderMyDay() {
+  const total = allTasks.length;
+  const done = allTasks.filter(t => t.status === 'DONE').length;
+  const activeTasks = allTasks.filter(t => t.status !== 'DONE');
+  const todayStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split('T')[0];
+  const overdue = activeTasks.filter(t => t.dueDate && t.dueDate < todayStr);
+  const dueToday = activeTasks.filter(t => t.dueDate === todayStr);
+  const urgent = activeTasks.filter(t => t.priority === 'Urgent');
+
+  // Composite Score
+  const taskRate = total > 0 ? done / total : 0;
+  const waterGoal = todayWellness.waterGoalMl || 2000;
+  const waterRate = Math.min((todayWellness.waterMl || 0) / waterGoal, 1);
+  const sleepRate = Math.min((todayWellness.sleepHours || 0) / 8, 1);
+  const focusRate = Math.min((focusStatsCache.todayMinutes || 0) / 100, 1);
+  const score = Math.round(taskRate * 40 + focusRate * 25 + waterRate * 20 + sleepRate * 15);
+
+  const scoreEl = document.getElementById('mydayScore');
+  if (scoreEl) scoreEl.textContent = `${score}%`;
+  const focusEl = document.getElementById('mydayFocus');
+  if (focusEl) focusEl.textContent = `${focusStatsCache.todayMinutes || 0} min`;
+  const waterEl = document.getElementById('mydayWater');
+  if (waterEl) waterEl.textContent = `${todayWellness.waterMl || 0} ml`;
+  const waterGoalSub = document.getElementById('mydayWaterGoalSub');
+  if (waterGoalSub) waterGoalSub.textContent = `Goal: ${waterGoal} ml (${Math.round(waterRate * 100)}%)`;
+
+  // Morning Brief
+  const briefEl = document.getElementById('heroBriefText');
+  if (briefEl) {
+    if (!currentUser) {
+      briefEl.textContent = 'Sign in to unlock your personalized Morning Brief, live task priorities, focus timer, and daily wellness tracker.';
+    } else {
+      briefEl.textContent = `Today you have ${dueToday.length} task(s) due, ${overdue.length} overdue, and ${urgent.length} urgent. ` +
+        `Hydration is at ${Math.round(waterRate * 100)}% and you've focused ${focusStatsCache.todayMinutes || 0} min so far. Let's make it a balanced, productive day!`;
+    }
+  }
+
+  // Wellness snapshot
+  const moodMap = { great: ['😄', 'Great'], good: ['🙂', 'Good'], okay: ['😐', 'Okay'], tired: ['😓', 'Tired'], stressed: ['😫', 'Stressed'] };
+  document.getElementById('snapWaterText').textContent = `${todayWellness.waterMl || 0} / ${waterGoal} ml`;
+  document.getElementById('snapSleepText').textContent = todayWellness.sleepHours > 0 ? `${todayWellness.sleepHours} hours (${todayWellness.sleepQuality || 'logged'})` : 'Not logged yet';
+  const m = moodMap[todayWellness.mood];
+  document.getElementById('snapMoodText').textContent = m ? m[1] : 'Not logged yet';
+  document.getElementById('snapMoodEmoji').textContent = m ? m[0] : '🙂';
+  document.getElementById('snapExerciseText').textContent = `${todayWellness.exerciseMinutes || 0} min · ${todayWellness.steps || 0} steps`;
+
+  // Priority tasks list
+  const listEl = document.getElementById('mydayTasksList');
+  if (!listEl) return;
+  if (!authToken) {
+    listEl.innerHTML = `<div style="color:var(--text-muted); font-size:13px; padding:18px 0; text-align:center;">Sign in to see your tasks for today.</div>`;
+    return;
+  }
+
+  const priorityOrder = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
+  const sorted = [...activeTasks].sort((a, b) => (priorityOrder[a.priority] ?? 2) - (priorityOrder[b.priority] ?? 2)).slice(0, 6);
+  if (sorted.length === 0) {
+    listEl.innerHTML = `<div style="color:var(--text-muted); font-size:13px; padding:18px 0; text-align:center;">🎉 All caught up! No pending tasks right now.</div>`;
+    return;
+  }
+  listEl.innerHTML = sorted.map(t => `
+    <div class="today-task-row">
+      <input type="checkbox" class="today-check" onchange="quickCompleteTask('${t._id}')" title="Mark as completed" />
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:13.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(t.title)}</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">${t.dueDate ? `Due ${escHtml(t.dueDate)}` : 'No due date'} · ${escHtml(t.status)}</div>
+      </div>
+      <span class="prio-badge prio-${t.priority}">${t.priority}</span>
+    </div>
+  `).join('');
+}
+
+async function quickCompleteTask(taskId) {
+  if (!authToken) return;
+  try {
+    const res = await fetch(`/api/tasks/${taskId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ status: 'DONE' })
+    });
+    if (!res.ok) throw new Error('Failed to update task');
+    toast('Task completed! 🎉', 'success');
+    await loadTasks();
+    renderMyDay();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// =============================================
+//  HEALTH & WELLNESS HUB
+// =============================================
+let selectedMood = '';
+
+function selectMood(mood) {
+  selectedMood = mood;
+  document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.mood === mood);
+  });
+}
+
+async function loadWellnessToday() {
+  if (!authToken) {
+    todayWellness = { waterMl: 0, waterGoalMl: 2000, sleepHours: 0, sleepQuality: '', steps: 0, exerciseMinutes: 0, mood: '', energy: 0, heightCm: 0, weightKg: 0, note: '' };
+    renderWellnessUI();
+    return;
+  }
+  try {
+    const res = await fetch('/api/wellness/today', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (res.ok) {
+      const json = await res.json();
+      todayWellness = json.data || todayWellness;
+      const dateLabel = document.getElementById('wellnessDateLabel');
+      if (dateLabel && json.date) dateLabel.textContent = json.date;
+      renderWellnessUI();
+      renderMyDay();
+    }
+  } catch {}
+}
+
+function renderWellnessUI() {
+  const goal = todayWellness.waterGoalMl || 2000;
+  const ml = todayWellness.waterMl || 0;
+  const pct = Math.min(Math.round((ml / goal) * 100), 100);
+
+  const mainVal = document.getElementById('waterMainValue');
+  if (mainVal) mainVal.textContent = `${ml} / ${goal} ml`;
+  const barFill = document.getElementById('waterBarFill');
+  if (barFill) barFill.style.width = `${pct}%`;
+  const badge = document.getElementById('waterPctBadge');
+  if (badge) badge.textContent = `${pct}%`;
+  const goalInput = document.getElementById('waterGoalInput');
+  if (goalInput) goalInput.value = goal;
+
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  setVal('wSleepHours', todayWellness.sleepHours);
+  setVal('wExerciseMin', todayWellness.exerciseMinutes);
+  setVal('wSteps', todayWellness.steps);
+  setVal('wSleepQuality', todayWellness.sleepQuality);
+  setVal('wEnergy', todayWellness.energy || '0');
+  setVal('wNote', todayWellness.note);
+  setVal('bmiHeight', todayWellness.heightCm);
+  setVal('bmiWeight', todayWellness.weightKg);
+
+  selectMood(todayWellness.mood || '');
+  calculateBMI();
+}
+
+async function quickAddWater(amountMl) {
+  if (!authToken) { toast('Please sign in to track water intake', 'error'); openAuthModal(); return; }
+  try {
+    const res = await fetch('/api/wellness/water', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ amountMl })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    todayWellness = json.data;
+    renderWellnessUI();
+    renderMyDay();
+    toast(`Logged +${amountMl} ml water! 💧`, 'success');
+    if (document.getElementById('view-health').classList.contains('active')) {
+      loadWellnessHistoryCharts();
+    }
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function resetWaterToday() {
+  if (!authToken) return;
+  try {
+    const res = await fetch('/api/wellness/water', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ reset: true })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    todayWellness = json.data;
+    renderWellnessUI();
+    renderMyDay();
+    toast('Water intake reset for today', 'info');
+    loadWellnessHistoryCharts();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function saveWaterGoal() {
+  if (!authToken) { toast('Please sign in first', 'error'); return; }
+  const waterGoalMl = Number(document.getElementById('waterGoalInput').value) || 2000;
+  try {
+    const res = await fetch('/api/wellness/water', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ waterGoalMl })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    todayWellness = json.data;
+    renderWellnessUI();
+    renderMyDay();
+    toast('Daily hydration goal updated!', 'success');
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function saveWellnessForm(e) {
+  e.preventDefault();
+  if (!authToken) { toast('Please sign in to save your health check-in', 'error'); openAuthModal(); return; }
+  const payload = {
+    sleepHours: Number(document.getElementById('wSleepHours').value) || 0,
+    exerciseMinutes: Number(document.getElementById('wExerciseMin').value) || 0,
+    steps: Number(document.getElementById('wSteps').value) || 0,
+    sleepQuality: document.getElementById('wSleepQuality').value || '',
+    energy: Number(document.getElementById('wEnergy').value) || 0,
+    mood: selectedMood || '',
+    note: document.getElementById('wNote').value.trim()
+  };
+  try {
+    const res = await fetch('/api/wellness/log', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    todayWellness = json.data;
+    renderWellnessUI();
+    renderMyDay();
+    toast('Daily health check-in saved! 💚', 'success');
+    loadWellnessHistoryCharts();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+function calculateBMI() {
+  const h = Number(document.getElementById('bmiHeight')?.value) || 0;
+  const w = Number(document.getElementById('bmiWeight')?.value) || 0;
+  const valEl = document.getElementById('bmiValue');
+  const catEl = document.getElementById('bmiCategory');
+  const advEl = document.getElementById('bmiAdvice');
+  if (!valEl || !catEl || !advEl) return;
+
+  if (h <= 0 || w <= 0) {
+    valEl.textContent = '--';
+    catEl.textContent = 'Enter height & weight';
+    catEl.style.background = 'var(--surface)';
+    catEl.style.color = 'var(--text-muted)';
+    advEl.textContent = 'Healthy range: 18.5 – 24.9';
+    return;
+  }
+  const hm = h / 100;
+  const bmi = +(w / (hm * hm)).toFixed(1);
+  valEl.textContent = bmi;
+  if (bmi < 18.5) {
+    catEl.textContent = 'Underweight'; catEl.style.background = '#fef3c7'; catEl.style.color = '#92400e';
+    advEl.textContent = 'Consider balanced nutrition with higher healthy calories.';
+  } else if (bmi < 25) {
+    catEl.textContent = 'Healthy Weight'; catEl.style.background = '#dcfce7'; catEl.style.color = '#166534';
+    advEl.textContent = 'Great job! Maintain regular movement and hydration.';
+  } else if (bmi < 30) {
+    catEl.textContent = 'Overweight'; catEl.style.background = '#ffedd5'; catEl.style.color = '#9a3412';
+    advEl.textContent = 'Light daily cardio and mindful hydration can help.';
+  } else {
+    catEl.textContent = 'Obese'; catEl.style.background = '#fee2e2'; catEl.style.color = '#991b1b';
+    advEl.textContent = 'Consider consulting a healthcare professional for guidance.';
+  }
+}
+
+async function saveBmiMeasurements() {
+  if (!authToken) { toast('Please sign in first', 'error'); return; }
+  const heightCm = Number(document.getElementById('bmiHeight').value) || 0;
+  const weightKg = Number(document.getElementById('bmiWeight').value) || 0;
+  try {
+    const res = await fetch('/api/wellness/log', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ heightCm, weightKg })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    todayWellness = json.data;
+    toast('Measurements saved to your profile!', 'success');
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// Guided 4-7-8 Breathing Exercise
+let breathTimer = null;
+let breathRunning = false;
+
+function toggleBreathing() {
+  if (breathRunning) { stopBreathing(); return; }
+  breathRunning = true;
+  document.getElementById('breathStartBtn').textContent = '⏸ Running...';
+  runBreathCycle();
+}
+
+function runBreathCycle() {
+  if (!breathRunning) return;
+  const circle = document.getElementById('breathCircle');
+  const label = document.getElementById('breathLabel');
+  const count = document.getElementById('breathCount');
+
+  const phases = [
+    { cls: 'inhale', text: 'Inhale', secs: 4 },
+    { cls: 'hold', text: 'Hold', secs: 7 },
+    { cls: 'exhale', text: 'Exhale', secs: 8 }
+  ];
+
+  let pIdx = 0;
+  const stepPhase = () => {
+    if (!breathRunning) return;
+    const p = phases[pIdx];
+    circle.className = `breath-circle ${p.cls}`;
+    label.textContent = p.text;
+    let remaining = p.secs;
+    count.textContent = `${remaining}s`;
+
+    clearInterval(breathTimer);
+    breathTimer = setInterval(() => {
+      if (!breathRunning) { clearInterval(breathTimer); return; }
+      remaining--;
+      if (remaining > 0) {
+        count.textContent = `${remaining}s`;
+      } else {
+        clearInterval(breathTimer);
+        pIdx = (pIdx + 1) % phases.length;
+        stepPhase();
+      }
+    }, 1000);
+  };
+  stepPhase();
+}
+
+function stopBreathing() {
+  breathRunning = false;
+  clearInterval(breathTimer);
+  const circle = document.getElementById('breathCircle');
+  if (circle) circle.className = 'breath-circle';
+  const label = document.getElementById('breathLabel');
+  if (label) label.textContent = 'Ready';
+  const count = document.getElementById('breathCount');
+  if (count) count.textContent = '';
+  const btn = document.getElementById('breathStartBtn');
+  if (btn) btn.textContent = '▶ Start Session';
+}
+
+// =============================================
+//  POMODORO FOCUS TIMER
+// =============================================
+let pomoMode = 'focus';
+let pomoDurationMin = 25;
+let pomoSecondsLeft = 25 * 60;
+let pomoInterval = null;
+let pomoRunning = false;
+let eyeCareInterval = null;
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.8);
+  } catch {}
+}
+
+function setPomoMode(mode, minutes) {
+  pausePomoTimer();
+  pomoMode = mode;
+  pomoDurationMin = minutes;
+  pomoSecondsLeft = minutes * 60;
+  document.querySelectorAll('[id^="pomoBtn-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`pomoBtn-${mode}`);
+  if (btn) btn.classList.add('active');
+  document.getElementById('pomoPhaseLabel').textContent =
+    mode === 'focus' ? 'Ready to focus' : mode === 'short_break' ? 'Short break' : 'Long break';
+  updatePomoDisplay();
+}
+
+function updatePomoDisplay() {
+  const m = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
+  const s = String(pomoSecondsLeft % 60).padStart(2, '0');
+  const disp = document.getElementById('pomoDisplay');
+  if (disp) disp.textContent = `${m}:${s}`;
+  const miniText = document.getElementById('miniPomoText');
+  if (miniText) miniText.textContent = `${m}:${s}`;
+  const total = pomoDurationMin * 60;
+  const pct = total > 0 ? ((total - pomoSecondsLeft) / total) * 100 : 0;
+  const ring = document.getElementById('pomoRing');
+  if (ring) ring.style.setProperty('--pomo-pct', `${pct}%`);
+}
+
+function togglePomoTimer() {
+  if (pomoRunning) { pausePomoTimer(); return; }
+  pomoRunning = true;
+  document.getElementById('pomoStartBtn').textContent = '⏸ Pause';
+  document.getElementById('miniPomoPill').classList.add('show');
+  document.getElementById('pomoPhaseLabel').textContent =
+    pomoMode === 'focus' ? 'Deep Focus...' : 'Take a breath & relax';
+
+  pomoInterval = setInterval(async () => {
+    if (pomoSecondsLeft > 0) {
+      pomoSecondsLeft--;
+      updatePomoDisplay();
+    } else {
+      pausePomoTimer();
+      playChime();
+      await logPomoSession();
+      toast(pomoMode === 'focus' ? 'Focus session completed! Time for a break ☕' : 'Break finished! Ready for next focus session 🎯', 'success');
+      pomoSecondsLeft = pomoDurationMin * 60;
+      updatePomoDisplay();
+    }
+  }, 1000);
+}
+
+function pausePomoTimer() {
+  pomoRunning = false;
+  clearInterval(pomoInterval);
+  const btn = document.getElementById('pomoStartBtn');
+  if (btn) btn.textContent = '▶ Start';
+}
+
+function resetPomoTimer() {
+  pausePomoTimer();
+  pomoSecondsLeft = pomoDurationMin * 60;
+  updatePomoDisplay();
+  document.getElementById('miniPomoPill').classList.remove('show');
+  document.getElementById('pomoPhaseLabel').textContent = 'Ready to focus';
+}
+
+async function completePomoSessionNow() {
+  await logPomoSession();
+  resetPomoTimer();
+}
+
+async function logPomoSession() {
+  if (!authToken) { toast('Sign in to save focus sessions to Cloud', 'info'); return; }
+  const sel = document.getElementById('pomoTaskSelect');
+  const taskId = sel && sel.value ? sel.value : null;
+  const taskTitle = sel && sel.value ? sel.options[sel.selectedIndex].text : '';
+  try {
+    const res = await fetch('/api/focus/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ taskId, taskTitle, durationMinutes: pomoDurationMin, mode: pomoMode })
+    });
+    if (res.ok) {
+      toast(`Saved ${pomoDurationMin}m ${pomoMode.replace('_', ' ')} session!`, 'success');
+      await loadFocusStats();
+      renderMyDay();
+    }
+  } catch {}
+}
+
+function populatePomoTaskSelect() {
+  const sel = document.getElementById('pomoTaskSelect');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">(General focus session)</option>';
+  allTasks.filter(t => t.status !== 'DONE').forEach(t => {
+    sel.innerHTML += `<option value="${t._id}">${escHtml(t.title)}</option>`;
+  });
+  if (current) sel.value = current;
+}
+
+async function loadFocusStats() {
+  if (!authToken) return;
+  try {
+    const res = await fetch('/api/focus/stats', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) return;
+    const data = await res.json();
+    focusStatsCache = data;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('focusTodayMin', `${data.todayMinutes || 0} min`);
+    setTxt('focusTodayCnt', `${data.todayCount || 0} session(s)`);
+    setTxt('focusWeekMin', `${data.weekMinutes || 0} min`);
+    setTxt('focusWeekCnt', `${data.weekCount || 0} session(s)`);
+
+    const list = document.getElementById('focusRecentList');
+    if (list) {
+      if (!data.recentSessions || data.recentSessions.length === 0) {
+        list.innerHTML = `<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px 0;">No focus sessions recorded yet.</div>`;
+      } else {
+        list.innerHTML = data.recentSessions.map(s => `
+          <div class="wellness-mini-stat" style="margin-bottom:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(s.taskTitle || 'General Focus')}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${escHtml(s.date)} · ${escHtml(s.mode.replace('_', ' '))}</div>
+            </div>
+            <span class="bmi-badge" style="background:var(--primary-bg); color:var(--primary);">${s.durationMinutes} min</span>
+          </div>
+        `).join('');
+      }
+    }
+    renderMyDay();
+  } catch {}
+}
+
+function toggleEyeCareReminder() {
+  const on = document.getElementById('eyeCareToggle')?.checked;
+  clearInterval(eyeCareInterval);
+  if (on) {
+    toast('👁️ 20-20-20 Eye-care reminder enabled (every 20 min)', 'info');
+    eyeCareInterval = setInterval(() => {
+      playChime();
+      toast('👁️ Eye break! Look 20 feet away for 20 seconds and blink.', 'info');
+    }, 20 * 60 * 1000);
+  }
+}
+
+// =============================================
+//  CHART.JS ANALYTICS & WELLNESS TRENDS
+// =============================================
+function destroyChart(key) {
+  if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+}
+
+async function loadWellnessHistoryCharts() {
+  if (!authToken || typeof Chart === 'undefined') return;
+  try {
+    const res = await fetch('/api/wellness/history?days=7', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) return;
+    const json = await res.json();
+    const rows = json.data || [];
+    const labels = rows.map(r => r.label);
+
+    destroyChart('water');
+    const wCtx = document.getElementById('waterChart');
+    if (wCtx) {
+      charts.water = new Chart(wCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Water (ml)',
+            data: rows.map(r => r.waterMl),
+            backgroundColor: 'rgba(14, 165, 233, 0.75)',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    destroyChart('sleep');
+    const sCtx = document.getElementById('sleepChart');
+    if (sCtx) {
+      charts.sleep = new Chart(sCtx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Sleep (hours)',
+            data: rows.map(r => r.sleepHours),
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 10 } } }
+      });
+    }
+  } catch {}
+}
+
+async function loadUnifiedAnalyticsCharts() {
+  if (!authToken || typeof Chart === 'undefined') return;
+  try {
+    const res = await fetch('/api/wellness/analytics', { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    document.getElementById('anOverallScore').textContent = `${data.totals.overallScore}%`;
+    document.getElementById('anWeekFocus').textContent = `${data.totals.weekFocusMinutes} min`;
+    document.getElementById('anOverdueToday').textContent = `${data.totals.overdue} / ${data.totals.dueToday}`;
+
+    destroyChart('status');
+    const stCtx = document.getElementById('statusChart');
+    if (stCtx) {
+      charts.status = new Chart(stCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['To Do', 'In Progress', 'In Review', 'Completed'],
+          datasets: [{
+            data: [
+              data.statusCounts.TODO || 0,
+              data.statusCounts.IN_PROGRESS || 0,
+              data.statusCounts.IN_REVIEW || 0,
+              data.statusCounts.DONE || 0
+            ],
+            backgroundColor: ['#94a3b8', '#6366f1', '#f59e0b', '#10b981']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    destroyChart('priority');
+    const prCtx = document.getElementById('priorityChart');
+    if (prCtx) {
+      charts.priority = new Chart(prCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Low', 'Medium', 'High', 'Urgent'],
+          datasets: [{
+            label: 'Tasks',
+            data: [
+              data.priorityCounts.Low || 0,
+              data.priorityCounts.Medium || 0,
+              data.priorityCounts.High || 0,
+              data.priorityCounts.Urgent || 0
+            ],
+            backgroundColor: ['#3b82f6', '#eab308', '#f97316', '#ef4444'],
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    destroyChart('focus');
+    const fCtx = document.getElementById('focusChart');
+    if (fCtx) {
+      charts.focus = new Chart(fCtx, {
+        type: 'bar',
+        data: {
+          labels: data.daily.map(d => d.label),
+          datasets: [{
+            label: 'Focus Minutes',
+            data: data.daily.map(d => d.focusMinutes),
+            backgroundColor: 'rgba(99, 102, 241, 0.8)',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+  } catch {}
+}
+
+// =============================================
+//  VOICE INPUT FOR AI CHATBOT (WEB SPEECH API)
+// =============================================
+let speechRec = null;
+function startVoiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById('chatMicBtn');
+  if (!SpeechRecognition) {
+    toast('Voice input is not supported in this browser (try Chrome/Edge).', 'error');
+    return;
+  }
+  if (speechRec) {
+    speechRec.stop();
+    speechRec = null;
+    if (micBtn) micBtn.classList.remove('recording');
+    return;
+  }
+  speechRec = new SpeechRecognition();
+  speechRec.lang = 'en-US';
+  speechRec.interimResults = false;
+  if (micBtn) micBtn.classList.add('recording');
+  toast('🎙️ Listening... Speak your command now', 'info');
+
+  speechRec.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const input = document.getElementById('chatInput');
+    if (input) {
+      input.value = transcript;
+      sendChatMessage(transcript);
+    }
+  };
+  speechRec.onerror = () => {
+    toast('Could not capture voice. Please try again.', 'error');
+  };
+  speechRec.onend = () => {
+    speechRec = null;
+    if (micBtn) micBtn.classList.remove('recording');
+  };
+  speechRec.start();
 }
 
 // =============================================
@@ -2704,8 +4138,8 @@ function renderInitialBotMessage() {
       text: welcomeText,
       suggestions: [
         '🔴 Urgent & Overdue',
-        '📅 Due Today',
-        '📎 Retrieve Attachments',
+        '💚 My Health Status',
+        '💧 Log 250ml water',
         '📊 Progress Report'
       ],
       documents: []
@@ -2823,6 +4257,18 @@ async function sendChatMessage(text) {
         suggestions: data.suggestions || [],
         documents: data.documents || []
       });
+      // Sync UI immediately when chatbot performs a real database action
+      if (data.action) {
+        if (data.action.type === 'task_created') {
+          await loadTasks();
+          renderMyDay();
+        } else if (data.action.type === 'wellness_updated') {
+          await loadWellnessToday();
+          if (document.getElementById('view-health').classList.contains('active')) {
+            loadWellnessHistoryCharts();
+          }
+        }
+      }
     } else {
       chatMessagesHistory.push({
         sender: 'bot',
