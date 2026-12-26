@@ -1637,7 +1637,416 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .form-control:focus {
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.16);
+      border-color: #166534;
+    }
+
+    /* ==========================================================
+       DONEZO FOREST-EMERALD MINIMALIST DESIGN SYSTEM
+       ========================================================== */
+    :root {
+      --primary: #166534;
+      --primary-light: #22c55e;
+      --primary-dark: #14532d;
+      --primary-bg: #ecfdf5;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --bg: #f5f6f7;
+      --surface: #ffffff;
+      --surface2: #f8f9fa;
+      --border: #eaedf0;
+      --border-light: #f1f3f5;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 6px 18px rgba(16, 24, 40, 0.06);
+      --shadow-lg: 0 16px 36px rgba(16, 24, 40, 0.10);
+      --radius: 20px;
+      --radius-lg: 22px;
+    }
+    [data-theme="dark"] {
+      --primary: #22c55e;
+      --primary-light: #4ade80;
+      --primary-dark: #16a34a;
+      --primary-bg: rgba(34, 197, 94, 0.14);
+      --bg: #0b110e;
+      --surface: #121b16;
+      --surface2: #17231c;
+      --border: #223329;
+      --text: #f3f6f4;
+      --text-secondary: #9fb2a7;
+      --text-muted: #6c8075;
+    }
+
+    /* Clean Crisp Neutral Canvas */
+    body {
+      background-color: var(--bg) !important;
+      background-image: none !important;
+    }
+
+    /* Donezo Clean Left Sidebar with Emerald Accent Bar */
+    .sidebar {
+      width: 244px;
+      min-width: 244px;
+      margin: 0;
+      height: 100vh;
+      border-radius: 0;
+      background: var(--surface2) !important;
+      border: none !important;
+      border-right: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    .main-wrapper { margin-left: 244px; }
+    .sidebar-logo {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--border) !important;
+    }
+    .sidebar-logo-icon {
+      width: 36px; height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1b7a43 0%, #0f4c2a 100%) !important;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.28) !important;
+    }
+    .sidebar-logo-text { color: var(--text) !important; font-weight: 800; letter-spacing: -0.4px; }
+    .sidebar-logo-sub { color: var(--text-muted) !important; }
+    .sidebar-section-label { color: var(--text-muted) !important; font-size: 10px; letter-spacing: 1.2px; }
+
+    .sidebar-item {
+      color: var(--text-secondary) !important;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 500;
+      position: relative;
+    }
+    .sidebar-item:hover {
+      background: rgba(22, 101, 52, 0.06) !important;
+      color: var(--text) !important;
+    }
+    .sidebar-item.active {
+      background: transparent !important;
+      color: var(--text) !important;
+      font-weight: 700;
+      box-shadow: none !important;
+    }
+    .sidebar-item.active::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 5px;
+      bottom: 5px;
+      width: 5px;
+      border-radius: 0 6px 6px 0;
+      background: #166534;
+    }
+    [data-theme="dark"] .sidebar-item.active::before { background: #22c55e; }
+    .sidebar-proj-item { color: var(--text-secondary) !important; }
+    .sidebar-proj-item:hover { background: rgba(22, 101, 52, 0.06) !important; color: var(--text) !important; }
+    .sidebar-proj-item.active { background: var(--primary-bg) !important; color: var(--primary) !important; font-weight: 700; }
+    .sidebar-bottom { border-top: 1px solid var(--border) !important; }
+    .user-card { background: var(--surface) !important; border: 1px solid var(--border) !important; color: var(--text) !important; }
+    .user-avatar { background: linear-gradient(135deg, #1b7a43, #0f4c2a) !important; }
+    .user-name { color: var(--text) !important; }
+    .user-role { color: var(--text-muted) !important; }
+
+    /* Clean Flat Topbar */
+    .topbar {
+      margin: 0 !important;
+      top: 0 !important;
+      border-radius: 0 !important;
+      background: var(--surface) !important;
+      border: none !important;
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      padding: 12px 28px !important;
+    }
+    .page-content { padding: 24px 28px 34px !important; }
+
+    /* Donezo Pill Buttons */
+    .btn { border-radius: 999px !important; padding: 9px 18px; font-weight: 600; }
+    .btn-sm { padding: 6px 13px !important; font-size: 12px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #1b7a43 0%, #11532d 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.22) !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #156336 0%, #0c3d21 100%) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(22, 101, 52, 0.30) !important;
+    }
+    .btn-ghost {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+    }
+    .btn-ghost:hover {
+      border-color: #166534 !important;
+      color: #166534 !important;
+    }
+    .chip.active {
+      background: #166534 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 10px rgba(22, 101, 52, 0.22) !important;
+    }
+
+    /* Clean Pure White Bento Cards */
+    .pa-card, .stat-card, .kanban-col {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 20px !important;
+      box-shadow: var(--shadow-sm) !important;
+      backdrop-filter: none !important;
+    }
+    .pa-card:hover, .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md) !important;
+      border-color: rgba(22, 101, 52, 0.26) !important;
+    }
+
+    /* Featured First Stat Card on Kanban too */
+    .stats-row .stat-card:first-child {
+      background: linear-gradient(135deg, #1c7c44 0%, #0d3d22 100%) !important;
+      border-color: transparent !important;
+      color: #fff !important;
+    }
+    .stats-row .stat-card:first-child .stat-label,
+    .stats-row .stat-card:first-child .stat-value,
+    .stats-row .stat-card:first-child .stat-footer { color: #fff !important; }
+    .stats-row .stat-card:first-child .progress-bar-wrap { background: rgba(255,255,255,0.2) !important; }
+    .stats-row .stat-card:first-child .progress-bar-fill { background: #86efac !important; }
+
+    /* Chat Widget in Forest Emerald */
+    .chat-trigger-btn, .chat-header {
+      background: linear-gradient(135deg, #1b7a43 0%, #0f4c2a 100%) !important;
+      box-shadow: 0 10px 24px rgba(22, 101, 52, 0.36) !important;
+    }
+    .chat-send-btn { background: #166534 !important; }
+    .chat-send-btn:hover { background: #14532d !important; }
+
+    /* ===== DONEZO MY DAY BENTO GRID ===== */
+    .dz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .dz-title { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.7px; line-height: 1.15; }
+    .dz-subtitle { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
+    .dz-header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .dz-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .dz-kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .dz-kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: rgba(22, 101, 52, 0.3); }
+    .dz-kpi-card.featured {
+      background: linear-gradient(145deg, #1e7f47 0%, #0f4627 100%);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .dz-kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .dz-kpi-label { font-size: 14px; font-weight: 600; color: var(--text); }
+    .dz-kpi-card.featured .dz-kpi-label { color: rgba(255,255,255,0.92); }
+    .dz-arrow-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+    }
+    .dz-kpi-card.featured .dz-arrow-btn {
+      background: #ffffff;
+      color: #14532d;
+      border-color: transparent;
+    }
+    .dz-kpi-val { font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; color: var(--text); margin-bottom: 12px; }
+    .dz-kpi-card.featured .dz-kpi-val { color: #ffffff; }
+    .dz-kpi-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #15803d; font-weight: 500; }
+    .dz-kpi-card.featured .dz-kpi-meta { color: #bbf7d0; }
+    .dz-trend-pill {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 700;
+      background: #ecfdf5; color: #15803d; border: 1px solid #bbf7d0;
+    }
+    .dz-kpi-card.featured .dz-trend-pill {
+      background: rgba(255,255,255,0.16); color: #dcfce7; border-color: rgba(255,255,255,0.22);
+    }
+
+    .dz-mid-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1.05fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .dz-bot-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1.05fr;
+      gap: 16px;
+    }
+    @media (max-width: 1180px) {
+      .dz-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dz-mid-grid, .dz-bot-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .dz-kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Donezo Weekly Striped Pill Bars */
+    .dz-bars-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 155px;
+      padding: 12px 6px 4px;
+    }
+    .dz-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .dz-bar-pill {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 999px;
+      min-height: 28px;
+      transition: height 0.5s ease;
+      position: relative;
+    }
+    .dz-bar-pill.striped {
+      background: repeating-linear-gradient(
+        -45deg,
+        #e5e7eb,
+        #e5e7eb 4px,
+        #f9fafb 4px,
+        #f9fafb 8px
+      );
+      border: 1px solid #e5e7eb;
+    }
+    [data-theme="dark"] .dz-bar-pill.striped {
+      background: repeating-linear-gradient(-45deg, #1f2e25, #1f2e25 4px, #131c17 4px, #131c17 8px);
+      border-color: #26382d;
+    }
+    .dz-bar-pill.solid-mid { background: #1e7f47; }
+    .dz-bar-pill.solid-light { background: #4ade80; }
+    .dz-bar-pill.solid-deep { background: #114b2a; }
+    .dz-bar-day { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    /* Donezo Semi-Circle Arc Gauge */
+    .dz-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0 2px;
+    }
+    .dz-gauge-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .dz-legend-dot {
+      display: inline-block;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* Donezo Dark Emerald Time Tracker Card */
+    .dz-tracker-card {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.34), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.28), transparent 55%),
+        linear-gradient(145deg, #0b2e1b 0%, #05190e 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(34, 197, 94, 0.22) !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 205px;
+    }
+    .dz-tracker-clock {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      margin: 12px 0;
+      color: #ffffff;
+    }
+    .dz-tracker-controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .dz-ctrl-white {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      color: #0d3d22;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .dz-ctrl-red {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .dz-ctrl-white:hover, .dz-ctrl-red:hover { transform: scale(1.07); }
+
+    /* Status Pills */
+    .dz-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .dz-pill-green { background: #dcfce7; color: #166534; }
+    .dz-pill-amber { background: #fef3c7; color: #b45309; }
+    .dz-pill-rose  { background: #fee2e2; color: #b91c1c; }
+
+    @media (max-width: 768px) {
+      .main-wrapper { margin-left: 0; }
+      .topbar { padding: 12px 14px !important; }
+      .page-content { padding: 16px 14px 28px !important; }
     }
   </style>
 </head>
@@ -1743,123 +2152,209 @@
   <main class="page-content">
 
     <!-- ===================================== -->
-    <!--  VIEW 1: MY DAY (PERSONAL ASSISTANT)  -->
+    <!--  VIEW 1: MY DAY (DONEZO BENTO HUB)    -->
     <!-- ===================================== -->
     <section id="view-myday" class="view-section active">
-      <!-- HERO GREETING & LIVE WEATHER -->
-      <div class="pa-hero">
+      <!-- TOP HEADER ROW -->
+      <div class="dz-header">
         <div>
-          <div class="pa-hero-title" id="heroGreeting">Good day! 👋</div>
-          <div class="pa-hero-sub" id="heroBriefText">
-            Sign in to unlock your personalized Morning Brief, live task priorities, focus timer, and daily wellness tracker.
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
-            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="openTaskModal()">+ Quick Task</button>
-            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="switchView('focus', document.getElementById('nav-focus'))">⏱️ Start Focus</button>
-            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);" onclick="switchView('health', document.getElementById('nav-health'))">💧 Log Water</button>
-          </div>
+          <div class="dz-title" id="heroGreeting">Dashboard</div>
+          <div class="dz-subtitle" id="heroBriefText">Plan, prioritize, and accomplish your tasks & wellness goals with ease.</div>
         </div>
-        <div class="pa-weather-box">
-          <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
-            <span id="weatherIcon" style="font-size:28px;">⛅</span>
-            <div class="pa-weather-temp" id="weatherTemp">--°C</div>
-          </div>
-          <div class="pa-weather-desc" id="weatherDesc">Loading live weather...</div>
-          <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">
-            <select id="weatherCitySelect" onchange="changeWeatherCity()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:6px; padding:2px 6px; font-size:11px; cursor:pointer;">
-              <option value="16.0544,108.2022,Da Nang" style="color:#0f172a;">Da Nang</option>
-              <option value="21.0285,105.8542,Hanoi" style="color:#0f172a;">Hanoi</option>
-              <option value="10.8231,106.6297,Ho Chi Minh City" style="color:#0f172a;">Ho Chi Minh City</option>
-              <option value="16.4637,107.5909,Hue" style="color:#0f172a;">Hue</option>
-            </select>
-          </div>
-          <div class="pa-clock" id="liveClock">--:--:--</div>
+        <div class="dz-header-actions">
+          <button class="btn btn-primary" onclick="openTaskModal()">+ Add Task</button>
+          <button class="btn btn-ghost" onclick="exportExcelReport()">Export Data</button>
         </div>
       </div>
 
-      <!-- QUICK SUMMARY ROW (BENTO RINGS) -->
-      <div class="pa-grid-3">
-        <div class="pa-card bento-metric-card">
-          <div>
-            <div class="bento-kicker">Daily Score</div>
-            <div class="bento-big-num" style="color:var(--primary);" id="mydayScore">0%</div>
-            <div class="bento-sub">Tasks · Focus · Water · Sleep</div>
+      <!-- ROW 1: 4 DONEZO KPI CARDS -->
+      <div class="dz-kpi-grid">
+        <div class="dz-kpi-card featured" onclick="switchView('analytics', document.getElementById('nav-analytics'))">
+          <div class="dz-kpi-top">
+            <span class="dz-kpi-label">Daily Score</span>
+            <span class="dz-arrow-btn">↗</span>
           </div>
-          <svg class="bento-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-            <circle class="bento-ring-track" cx="32" cy="32" r="26" />
-            <circle class="bento-ring-fill" id="mydayScoreRing" cx="32" cy="32" r="26" stroke="#6366f1" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
-          </svg>
+          <div class="dz-kpi-val" id="mydayScore">0%</div>
+          <div class="dz-kpi-meta">
+            <span class="dz-trend-pill">LIVE</span>
+            <span>Tasks · Focus · Water · Sleep</span>
+          </div>
         </div>
-        <div class="pa-card bento-metric-card">
-          <div>
-            <div class="bento-kicker">Focus Time Today</div>
-            <div class="bento-big-num" style="color:#8b5cf6;" id="mydayFocus">0 min</div>
-            <div class="bento-sub">Goal: 100 min deep work</div>
+
+        <div class="dz-kpi-card" onclick="switchView('kanban', document.getElementById('nav-kanban'))">
+          <div class="dz-kpi-top">
+            <span class="dz-kpi-label">Completed Tasks</span>
+            <span class="dz-arrow-btn">↗</span>
           </div>
-          <svg class="bento-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-            <circle class="bento-ring-track" cx="32" cy="32" r="26" />
-            <circle class="bento-ring-fill" id="mydayFocusRing" cx="32" cy="32" r="26" stroke="#8b5cf6" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
-          </svg>
+          <div class="dz-kpi-val" id="mydayDoneCount">0</div>
+          <div class="dz-kpi-meta">
+            <span class="dz-trend-pill" id="mydayDonePctPill">0%</span>
+            <span id="mydayTotalTasksSub">of 0 total tasks</span>
+          </div>
         </div>
-        <div class="pa-card bento-metric-card">
-          <div>
-            <div class="bento-kicker">Hydration Today</div>
-            <div class="bento-big-num" style="color:#0ea5e9;" id="mydayWater">0 ml</div>
-            <div class="bento-sub" id="mydayWaterGoalSub">Goal: 2000 ml</div>
+
+        <div class="dz-kpi-card" onclick="switchView('focus', document.getElementById('nav-focus'))">
+          <div class="dz-kpi-top">
+            <span class="dz-kpi-label">Focus Time Today</span>
+            <span class="dz-arrow-btn">↗</span>
           </div>
-          <svg class="bento-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-            <circle class="bento-ring-track" cx="32" cy="32" r="26" />
-            <circle class="bento-ring-fill" id="mydayWaterRing" cx="32" cy="32" r="26" stroke="#0ea5e9" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
-          </svg>
+          <div class="dz-kpi-val" id="mydayFocus">0m</div>
+          <div class="dz-kpi-meta">
+            <span class="dz-trend-pill">Pomodoro</span>
+            <span id="mydayFocusSub">Deep work sessions</span>
+          </div>
+        </div>
+
+        <div class="dz-kpi-card" onclick="switchView('health', document.getElementById('nav-health'))">
+          <div class="dz-kpi-top">
+            <span class="dz-kpi-label">Hydration Today</span>
+            <span class="dz-arrow-btn">↗</span>
+          </div>
+          <div class="dz-kpi-val" id="mydayWater">0 ml</div>
+          <div class="dz-kpi-meta">
+            <span class="dz-trend-pill">💧</span>
+            <span id="mydayWaterGoalSub">Goal: 2000 ml</span>
+          </div>
         </div>
       </div>
 
-      <!-- MAIN 2-COL GRID -->
-      <div class="pa-grid-2">
-        <!-- Priority Tasks -->
+      <!-- ROW 2: 3-COL DONEZO MID GRID -->
+      <div class="dz-mid-grid">
+        <!-- Weekly Activity Pill Bars -->
         <div class="pa-card">
           <div class="pa-card-header">
-            <div class="pa-card-title">🎯 Today's Priority Tasks</div>
-            <button class="btn btn-ghost btn-sm" onclick="switchView('kanban', document.getElementById('nav-kanban'))">Open Kanban →</button>
+            <div class="pa-card-title">Weekly Activity</div>
+            <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Focus & Wellness</span>
           </div>
-          <div id="mydayTasksList">
+          <div class="dz-bars-wrap" id="dzWeeklyBars">
+            <div class="dz-bar-col"><div class="dz-bar-pill striped" style="height:55%;"></div><span class="dz-bar-day">S</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill solid-mid" style="height:72%;"></div><span class="dz-bar-day">M</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill solid-light" style="height:64%;"></div><span class="dz-bar-day">T</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill solid-deep" style="height:88%;"></div><span class="dz-bar-day">W</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill striped" style="height:76%;"></div><span class="dz-bar-day">T</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill striped" style="height:52%;"></div><span class="dz-bar-day">F</span></div>
+            <div class="dz-bar-col"><div class="dz-bar-pill striped" style="height:66%;"></div><span class="dz-bar-day">S</span></div>
+          </div>
+        </div>
+
+        <!-- Weather & Morning Reminder Card -->
+        <div class="pa-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="pa-card-header" style="margin-bottom:10px;">
+              <div class="pa-card-title">Today's Brief</div>
+              <select id="weatherCitySelect" onchange="changeWeatherCity()" style="background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:600; cursor:pointer;">
+                <option value="16.0544,108.2022,Da Nang">Da Nang</option>
+                <option value="21.0285,105.8542,Hanoi">Hanoi</option>
+                <option value="10.8231,106.6297,Ho Chi Minh City">Ho Chi Minh City</option>
+                <option value="16.4637,107.5909,Hue">Hue</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+              <span id="weatherIcon" style="font-size:32px; line-height:1;">⛅</span>
+              <div>
+                <div style="font-size:24px; font-weight:800; color:var(--text); line-height:1.1;" id="weatherTemp">--°C</div>
+                <div style="font-size:12px; color:var(--text-secondary);" id="weatherDesc">Loading live weather...</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;" id="liveClock">--:--:--</div>
+          </div>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="switchView('focus', document.getElementById('nav-focus'))">
+            ⏱️ Start Focus Session
+          </button>
+        </div>
+
+        <!-- Today's Priority Tasks -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">Priority Tasks</div>
+            <button class="btn btn-ghost btn-sm" onclick="openTaskModal()">+ New</button>
+          </div>
+          <div id="mydayTasksList" style="max-height:195px; overflow-y:auto;">
             <div style="color:var(--text-muted); font-size:13px; padding:18px 0; text-align:center;">Sign in to see your tasks for today.</div>
           </div>
         </div>
+      </div>
 
-        <!-- Quick Wellness Snapshot -->
+      <!-- ROW 3: 3-COL DONEZO BOTTOM GRID -->
+      <div class="dz-bot-grid">
+        <!-- Wellness Check-in List (Team Collaboration style) -->
         <div class="pa-card">
           <div class="pa-card-header">
-            <div class="pa-card-title">💚 Wellness Check-in</div>
-            <button class="btn btn-ghost btn-sm" onclick="switchView('health', document.getElementById('nav-health'))">Full Hub →</button>
+            <div class="pa-card-title">Health & Wellness</div>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('health', document.getElementById('nav-health'))">+ Check-in</button>
           </div>
           <div class="wellness-mini-stat">
-            <div>
-              <div style="font-weight:700; font-size:13.5px;">💧 Water Intake</div>
-              <div style="font-size:12px; color:var(--text-muted);" id="snapWaterText">0 / 2000 ml</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:20px;">💧</span>
+              <div>
+                <div style="font-weight:700; font-size:13px;">Water Intake</div>
+                <div style="font-size:11.5px; color:var(--text-muted);" id="snapWaterText">0 / 2000 ml</div>
+              </div>
             </div>
             <button class="btn btn-primary btn-sm" onclick="quickAddWater(250)">+250ml</button>
           </div>
           <div class="wellness-mini-stat">
-            <div>
-              <div style="font-weight:700; font-size:13.5px;">😴 Sleep</div>
-              <div style="font-size:12px; color:var(--text-muted);" id="snapSleepText">Not logged yet</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:20px;">😴</span>
+              <div>
+                <div style="font-weight:700; font-size:13px;">Sleep Quality</div>
+                <div style="font-size:11.5px; color:var(--text-muted);" id="snapSleepText">Not logged yet</div>
+              </div>
             </div>
-            <span style="font-size:18px;">🌙</span>
+            <span class="dz-status-pill dz-pill-green">Rest</span>
           </div>
           <div class="wellness-mini-stat">
-            <div>
-              <div style="font-weight:700; font-size:13.5px;">😊 Current Mood</div>
-              <div style="font-size:12px; color:var(--text-muted);" id="snapMoodText">Not logged yet</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="snapMoodEmoji" style="font-size:20px;">🙂</span>
+              <div>
+                <div style="font-weight:700; font-size:13px;">Daily Mood</div>
+                <div style="font-size:11.5px; color:var(--text-muted);" id="snapMoodText">Not logged yet</div>
+              </div>
             </div>
-            <span id="snapMoodEmoji" style="font-size:20px;">🙂</span>
+            <span class="dz-status-pill dz-pill-amber">Mood</span>
           </div>
           <div class="wellness-mini-stat" style="margin-bottom:0;">
-            <div>
-              <div style="font-weight:700; font-size:13.5px;">🏃 Exercise</div>
-              <div style="font-size:12px; color:var(--text-muted);" id="snapExerciseText">0 min today</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:20px;">🏃</span>
+              <div>
+                <div style="font-weight:700; font-size:13px;">Physical Activity</div>
+                <div style="font-size:11.5px; color:var(--text-muted);" id="snapExerciseText">0 min today</div>
+              </div>
             </div>
-            <span style="font-size:18px;">🔥</span>
+            <span class="dz-status-pill dz-pill-green">Active</span>
+          </div>
+        </div>
+
+        <!-- Task Progress Semi-Circle Gauge -->
+        <div class="pa-card">
+          <div class="pa-card-header">
+            <div class="pa-card-title">Task Progress</div>
+          </div>
+          <div class="dz-gauge-wrap">
+            <svg viewBox="0 0 200 118" width="200" height="118" aria-hidden="true">
+              <path d="M 20 104 A 80 80 0 0 1 180 104" fill="none" stroke="var(--border)" stroke-width="18" stroke-linecap="round" />
+              <path id="dzGaugeArc" d="M 20 104 A 80 80 0 0 1 180 104" fill="none" stroke="#166534" stroke-width="18" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" style="transition: stroke-dashoffset 0.7s ease;" />
+              <text x="100" y="86" text-anchor="middle" font-size="30" font-weight="800" fill="var(--text)" id="dzProgressPct">0%</text>
+              <text x="100" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-muted)">Tasks Completed</text>
+            </svg>
+            <div class="dz-gauge-legend">
+              <span><span class="dz-legend-dot" style="background:#166534;"></span>Completed</span>
+              <span><span class="dz-legend-dot" style="background:#4ade80;"></span>In Progress</span>
+              <span><span class="dz-legend-dot" style="background:var(--border);"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Emerald Time Tracker Widget -->
+        <div class="pa-card dz-tracker-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14.5px; font-weight:700; color:rgba(255,255,255,0.92);">Time Tracker</span>
+            <span style="font-size:11px; color:#86efac; font-weight:600; background:rgba(34,197,94,0.16); padding:3px 9px; border-radius:999px;">Pomodoro</span>
+          </div>
+          <div class="dz-tracker-clock" id="dzTrackerClock">25:00</div>
+          <div class="dz-tracker-controls">
+            <button class="dz-ctrl-white" id="dzTrackerPlayBtn" onclick="togglePomoTimer()" title="Start / Pause Focus">▶</button>
+            <button class="dz-ctrl-red" onclick="resetPomoTimer()" title="Reset Focus">■</button>
           </div>
         </div>
       </div>
@@ -3822,20 +4317,24 @@ function renderMyDay() {
   const scoreEl = document.getElementById('mydayScore');
   if (scoreEl) scoreEl.textContent = `${score}%`;
   const focusEl = document.getElementById('mydayFocus');
-  if (focusEl) focusEl.textContent = `${focusStatsCache.todayMinutes || 0} min`;
+  if (focusEl) focusEl.textContent = `${focusStatsCache.todayMinutes || 0}m`;
   const waterEl = document.getElementById('mydayWater');
   if (waterEl) waterEl.textContent = `${todayWellness.waterMl || 0} ml`;
   const waterGoalSub = document.getElementById('mydayWaterGoalSub');
   if (waterGoalSub) waterGoalSub.textContent = `Goal: ${waterGoal} ml (${Math.round(waterRate * 100)}%)`;
 
-  // Animate Bento Activity Rings (circumference = 2 * PI * 26 = 163.36)
-  const setRing = (id, pct01, circ = 163.36) => {
-    const el = document.getElementById(id);
-    if (el) el.style.strokeDashoffset = (circ * (1 - Math.max(0, Math.min(pct01, 1)))).toFixed(2);
-  };
-  setRing('mydayScoreRing', score / 100);
-  setRing('mydayFocusRing', focusRate);
-  setRing('mydayWaterRing', waterRate);
+  // Donezo Completed Tasks KPI + Semi-Circle Gauge
+  const taskPct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const doneCntEl = document.getElementById('mydayDoneCount');
+  if (doneCntEl) doneCntEl.textContent = done;
+  const donePill = document.getElementById('mydayDonePctPill');
+  if (donePill) donePill.textContent = `${taskPct}%`;
+  const totalSub = document.getElementById('mydayTotalTasksSub');
+  if (totalSub) totalSub.textContent = `of ${total} total tasks`;
+  const gaugePct = document.getElementById('dzProgressPct');
+  if (gaugePct) gaugePct.textContent = `${taskPct}%`;
+  const gaugeArc = document.getElementById('dzGaugeArc');
+  if (gaugeArc) gaugeArc.style.strokeDashoffset = (251.33 * (1 - taskPct / 100)).toFixed(2);
 
   // Morning Brief
   const briefEl = document.getElementById('heroBriefText');
@@ -4199,6 +4698,8 @@ function updatePomoDisplay() {
   const s = String(pomoSecondsLeft % 60).padStart(2, '0');
   const disp = document.getElementById('pomoDisplay');
   if (disp) disp.textContent = `${m}:${s}`;
+  const dzClock = document.getElementById('dzTrackerClock');
+  if (dzClock) dzClock.textContent = `${m}:${s}`;
   const miniText = document.getElementById('miniPomoText');
   if (miniText) miniText.textContent = `${m}:${s}`;
   const total = pomoDurationMin * 60;
@@ -4211,6 +4712,8 @@ function togglePomoTimer() {
   if (pomoRunning) { pausePomoTimer(); return; }
   pomoRunning = true;
   document.getElementById('pomoStartBtn').textContent = '⏸ Pause';
+  const dzPlay = document.getElementById('dzTrackerPlayBtn');
+  if (dzPlay) dzPlay.textContent = '⏸';
   document.getElementById('miniPomoPill').classList.add('show');
   document.getElementById('pomoPhaseLabel').textContent =
     pomoMode === 'focus' ? 'Deep Focus...' : 'Take a breath & relax';
@@ -4235,6 +4738,8 @@ function pausePomoTimer() {
   clearInterval(pomoInterval);
   const btn = document.getElementById('pomoStartBtn');
   if (btn) btn.textContent = '▶ Start';
+  const dzPlay = document.getElementById('dzTrackerPlayBtn');
+  if (dzPlay) dzPlay.textContent = '▶';
 }
 
 function resetPomoTimer() {
