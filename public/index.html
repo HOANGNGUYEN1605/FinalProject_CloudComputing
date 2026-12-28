@@ -852,9 +852,99 @@
       font-size: 16px;
       transition: var(--transition);
     }
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
     .chat-header-actions button:hover {
       color: white;
       background: rgba(255,255,255,0.15);
+    }
+    .chat-header-actions button.tts-active {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.22);
+    }
+    .chat-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .chat-action-btn {
+      background: rgba(22, 101, 52, 0.08);
+      color: var(--primary);
+      border: 1px solid rgba(22, 101, 52, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chat-action-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .chat-bubble-tools {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .chat-tts-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    .chat-tts-btn:hover {
+      background: var(--surface2);
+      color: var(--primary);
+    }
+    .chat-slash-menu {
+      display: none;
+      flex-direction: column;
+      max-height: 190px;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px;
+      gap: 2px;
+    }
+    .chat-slash-menu.show {
+      display: flex;
+    }
+    .chat-slash-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .chat-slash-item:hover {
+      background: var(--surface2);
+    }
+    .chat-slash-cmd {
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+    .chat-slash-desc {
+      color: var(--text-muted);
+      font-size: 11.5px;
     }
     .chat-body {
       flex: 1;
@@ -3229,6 +3319,8 @@
       </div>
     </div>
     <div class="chat-header-actions">
+      <button id="chatTtsToggleBtn" onclick="toggleChatAutoSpeak()" title="Auto-speak AI replies (Text-to-Speech)">🔇</button>
+      <button onclick="clearChatHistory()" title="Clear conversation">🗑️</button>
       <button onclick="toggleChatWindow()" title="Close">✕</button>
     </div>
   </div>
@@ -3237,9 +3329,11 @@
     <!-- Messages loaded here -->
   </div>
 
+  <div class="chat-slash-menu" id="chatSlashMenu"></div>
+
   <form class="chat-footer" onsubmit="handleSendChatMessage(event)">
     <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="startVoiceInput()" title="Voice command (Speak to AI)">🎙️</button>
-    <input type="text" id="chatInput" class="chat-input" placeholder="Try: 'Create task Study due tomorrow urgent' or 'Log 250ml water'..." autocomplete="off" />
+    <input type="text" id="chatInput" class="chat-input" placeholder="Type '/' for commands or speak 🎙️..." autocomplete="off" oninput="handleChatInputSlash(this.value)" />
     <button type="submit" class="chat-send-btn" id="chatSendBtn" title="Send message">➤</button>
   </form>
 </div>
@@ -5529,10 +5623,99 @@ async function loadWeeklyActivityBars() {
 }
 
 // =============================================
-//  SMART CHATBOT ASSISTANT
+//  SMART CHATBOT ASSISTANT (UPGRADED AGENTIC AI)
 // =============================================
 let isChatOpen = false;
 let chatMessagesHistory = [];
+let chatAutoSpeak = false;
+
+const CHAT_SLASH_COMMANDS = [
+  { cmd: '/plan', desc: 'AI Daily Planner (Morning / Afternoon / Wellness)', autoSend: true },
+  { cmd: '/task ', desc: 'Create task (e.g. /task Cloud report tomorrow urgent)', autoSend: false },
+  { cmd: '/done ', desc: 'Mark a task complete by name', autoSend: false },
+  { cmd: '/water 250', desc: 'Log +250ml water intake', autoSend: true },
+  { cmd: '/sleep 7.5', desc: 'Log sleep hours (e.g. /sleep 7.5)', autoSend: false },
+  { cmd: '/exercise 30', desc: 'Log exercise minutes', autoSend: true },
+  { cmd: '/mood great', desc: 'Update mood (great/good/okay/tired/stressed)', autoSend: false },
+  { cmd: '/habit ', desc: 'Check in a daily habit by name', autoSend: false },
+  { cmd: '/focus 25', desc: 'Launch 25m Pomodoro Focus Timer', autoSend: true },
+  { cmd: '/digest', desc: 'Send Daily Email Digest now', autoSend: true }
+];
+
+function toggleChatAutoSpeak() {
+  chatAutoSpeak = !chatAutoSpeak;
+  const btn = document.getElementById('chatTtsToggleBtn');
+  if (btn) {
+    btn.textContent = chatAutoSpeak ? '🔊' : '🔇';
+    btn.classList.toggle('tts-active', chatAutoSpeak);
+  }
+  if (!chatAutoSpeak && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  toast(chatAutoSpeak ? '🔊 Voice replies enabled' : '🔇 Voice replies muted', 'info');
+}
+
+function speakChatText(rawText) {
+  if (!window.speechSynthesis || !rawText) return;
+  window.speechSynthesis.cancel();
+  const clean = String(rawText)
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return;
+  const utter = new SpeechSynthesisUtterance(clean.slice(0, 450));
+  const isVi = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(clean);
+  utter.lang = isVi ? 'vi-VN' : 'en-US';
+  utter.rate = 1.05;
+  window.speechSynthesis.speak(utter);
+}
+
+function clearChatHistory() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  renderInitialBotMessage();
+  toast('Chat history cleared', 'info');
+}
+
+function handleChatInputSlash(val) {
+  const menu = document.getElementById('chatSlashMenu');
+  if (!menu) return;
+  if (!val || !val.startsWith('/')) {
+    menu.classList.remove('show');
+    return;
+  }
+  const q = val.toLowerCase();
+  const matches = CHAT_SLASH_COMMANDS.filter(c => c.cmd.toLowerCase().startsWith(q) || c.desc.toLowerCase().includes(q.slice(1)));
+  if (matches.length === 0) {
+    menu.classList.remove('show');
+    return;
+  }
+  menu.innerHTML = matches.map((c, idx) => `
+    <button type="button" class="chat-slash-item" onclick="selectSlashCommand(${CHAT_SLASH_COMMANDS.indexOf(c)})">
+      <span class="chat-slash-cmd">${escHtml(c.cmd.trim())}</span>
+      <span class="chat-slash-desc">${escHtml(c.desc)}</span>
+    </button>
+  `).join('');
+  menu.classList.add('show');
+}
+
+function selectSlashCommand(index) {
+  const item = CHAT_SLASH_COMMANDS[index];
+  const input = document.getElementById('chatInput');
+  const menu = document.getElementById('chatSlashMenu');
+  if (menu) menu.classList.remove('show');
+  if (!item || !input) return;
+  if (item.autoSend) {
+    input.value = '';
+    sendChatMessage(item.cmd.trim());
+  } else {
+    input.value = item.cmd;
+    input.focus();
+  }
+}
 
 function formatBytes(bytes) {
   if (!bytes || bytes === 0) return '0 B';
@@ -5592,20 +5775,22 @@ function toggleChatWindow() {
 function renderInitialBotMessage() {
   const name = currentUser ? currentUser.name : 'there';
   const welcomeText = currentUser
-    ? `Hello **${name}**! 👋 I am the **CloudBoard Smart Assistant** 🤖.\n\nI can help you check **overdue tasks**, **deadlines due today**, or **retrieve file attachments** across your projects.\n\nHow can I help you today?`
-    : `Hello! 👋 I am the **CloudBoard Smart Assistant** 🤖.\n\nPlease sign in so I can assist you with personal reminders and file retrieval!`;
+    ? `Hello **${name}**! 👋 I am your **CloudBoard AI Assistant** 🤖✨.\n\nType \`/\` or tap 🎙️ to **plan your day**, **create/complete tasks**, **check in habits**, **log water/sleep/exercise**, or **launch Pomodoro**!`
+    : `Hello! 👋 I am the **CloudBoard AI Assistant** 🤖.\n\nPlease sign in so I can assist you with tasks, habits, wellness tracking, and file retrieval!`;
 
   chatMessagesHistory = [
     {
       sender: 'bot',
       text: welcomeText,
       suggestions: [
+        '🗓️ Plan my day',
         '🔴 Urgent & Overdue',
+        '🔥 My Habits',
         '💚 My Health Status',
-        '💧 Log 250ml water',
-        '📊 Progress Report'
+        '⏱️ Start 25m focus'
       ],
-      documents: []
+      documents: [],
+      quickActions: []
     }
   ];
   renderChatMessages();
@@ -5635,10 +5820,22 @@ function renderChatMessages() {
         `</div>`;
     }
 
+    let quickActionsHtml = '';
+    if (isBot && msg.quickActions && msg.quickActions.length > 0) {
+      quickActionsHtml = `<div class="chat-quick-actions">` +
+        msg.quickActions.map(a => `<button type="button" class="chat-action-btn" onclick="handleChipClick('${escHtml(a.command).replace(/'/g, '&#39;')}')">${escHtml(a.label)}</button>`).join('') +
+        `</div>`;
+    }
+
+    let ttsBtnHtml = '';
+    if (isBot && !msg.isLoading && window.speechSynthesis) {
+      ttsBtnHtml = `<div class="chat-bubble-tools"><button type="button" class="chat-tts-btn" onclick="speakChatText(chatMessagesHistory[${idx}]?.text)" title="Read aloud">🔊 Listen</button></div>`;
+    }
+
     let suggHtml = '';
     if (isBot && msg.suggestions && msg.suggestions.length > 0 && idx === chatMessagesHistory.length - 1) {
       suggHtml = `<div class="chat-suggestions">` +
-        msg.suggestions.map(s => `<button type="button" class="chat-chip" onclick="handleChipClick('${escHtml(s)}')">${escHtml(s)}</button>`).join('') +
+        msg.suggestions.map(s => `<button type="button" class="chat-chip" onclick="handleChipClick('${escHtml(s).replace(/'/g, '&#39;')}')">${escHtml(s)}</button>`).join('') +
         `</div>`;
     }
 
@@ -5647,6 +5844,8 @@ function renderChatMessages() {
         <div class="chat-bubble">
           ${formattedText}
           ${docsHtml}
+          ${quickActionsHtml}
+          ${ttsBtnHtml}
         </div>
       </div>
       ${suggHtml}
@@ -5659,6 +5858,7 @@ function renderChatMessages() {
 function formatChatMessageText(text) {
   if (!text) return '';
   let escaped = escHtml(text);
+  escaped = escaped.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
   escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
   escaped = escaped.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:underline;">$1</a>');
@@ -5668,15 +5868,17 @@ function formatChatMessageText(text) {
 
 function handleChipClick(text) {
   const input = document.getElementById('chatInput');
-  if (input) {
-    input.value = text;
-    sendChatMessage(text);
-  }
+  const menu = document.getElementById('chatSlashMenu');
+  if (menu) menu.classList.remove('show');
+  if (input) input.value = '';
+  sendChatMessage(text);
 }
 
 async function handleSendChatMessage(e) {
   if (e) e.preventDefault();
   const input = document.getElementById('chatInput');
+  const menu = document.getElementById('chatSlashMenu');
+  if (menu) menu.classList.remove('show');
   const text = input ? input.value.trim() : '';
   if (!text) return;
   input.value = '';
@@ -5684,6 +5886,11 @@ async function handleSendChatMessage(e) {
 }
 
 async function sendChatMessage(text) {
+  const recentHistory = chatMessagesHistory
+    .filter(m => !m.isLoading && m.text)
+    .slice(-8)
+    .map(m => ({ role: m.sender === 'bot' ? 'assistant' : 'user', text: m.text }));
+
   chatMessagesHistory.push({
     sender: 'user',
     text
@@ -5695,7 +5902,7 @@ async function sendChatMessage(text) {
 
   chatMessagesHistory.push({
     sender: 'bot',
-    text: 'Searching task data...',
+    text: 'Thinking...',
     isLoading: true
   });
   renderChatMessages();
@@ -5707,7 +5914,7 @@ async function sendChatMessage(text) {
     const res = await fetch('/api/chat/message', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, history: recentHistory })
     });
 
     chatMessagesHistory.pop(); // Remove typing indicator
@@ -5718,25 +5925,41 @@ async function sendChatMessage(text) {
         sender: 'bot',
         text: data.reply,
         suggestions: data.suggestions || [],
-        documents: data.documents || []
+        documents: data.documents || [],
+        quickActions: data.quickActions || []
       });
-      // Sync UI immediately when chatbot performs a real database action
+
+      if (chatAutoSpeak && data.reply) {
+        speakChatText(data.reply);
+      }
+
+      // Sync UI immediately when chatbot performs a real database or UI action
       if (data.action) {
-        if (data.action.type === 'task_created') {
+        if (data.action.type === 'task_created' || data.action.type === 'task_updated') {
           await loadTasks();
           renderMyDay();
         } else if (data.action.type === 'wellness_updated') {
           await loadWellnessToday();
-          if (document.getElementById('view-health').classList.contains('active')) {
+          renderMyDay();
+          if (document.getElementById('view-health')?.classList.contains('active')) {
             loadWellnessHistoryCharts();
           }
+        } else if (data.action.type === 'habit_updated') {
+          await loadHabits();
+        } else if (data.action.type === 'start_focus') {
+          const mins = data.action.minutes || 25;
+          setPomoMode('focus', mins);
+          if (!pomoRunning) togglePomoTimer();
+          toast(`⏱️ Focus timer started (${mins}m)!`, 'success');
+        } else if (data.action.type === 'send_digest') {
+          sendDailyDigestNow();
         }
       }
     } else {
       chatMessagesHistory.push({
         sender: 'bot',
         text: 'Sorry, an error occurred while connecting to the server. Please try again!',
-        suggestions: ['🔴 Urgent & Overdue', '📅 Due Today']
+        suggestions: ['🗓️ Plan my day', '🔴 Urgent & Overdue']
       });
     }
   } catch (err) {
