@@ -14,7 +14,9 @@ router.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
     cloudEnvironment: {
-      provider: process.env.RENDER ? 'Render PaaS' : (process.env.VERCEL ? 'Vercel Serverless' : (process.env.DOCKER ? 'Docker Container' : 'Localhost / Self-Hosted')),
+      provider: process.env.RENDER
+        ? (process.env.DOCKER ? 'Render PaaS (Docker Container)' : 'Render PaaS')
+        : (process.env.VERCEL ? 'Vercel Serverless' : (process.env.DOCKER ? 'Docker Container' : 'Localhost / Self-Hosted')),
       nodeVersion: process.version,
       platform: `${os.platform()} (${os.arch()})`,
       cpuCores: os.cpus().length,
